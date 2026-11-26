@@ -19,5 +19,5 @@ if (root) render(<App />, root);
 (window as unknown as { __KEVNOIR__: unknown }).__KEVNOIR__ = { store };
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js'); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined); });
 }
