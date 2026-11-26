@@ -1,0 +1,127 @@
+/* ---------- Boutons art déco ---------- */
+.deco-btn {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 56px; padding: 10px 28px;
+  font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--amber-300);
+  background: linear-gradient(180deg, rgba(20, 32, 51, 0.88), rgba(11, 18, 32, 0.92));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 4px rgba(11, 18, 32, 0.9), inset 0 0 0 5px rgba(240, 179, 90, 0.22), 0 8px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.25s, color 0.2s, background 0.25s;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+.deco-btn small { font-family: var(--font-body); font-style: italic; text-transform: none; letter-spacing: 0.02em; font-size: 0.82rem; color: var(--text-dim); }
+.deco-btn:hover:not(:disabled) { transform: translateY(-2px); color: #fff3dc; box-shadow: inset 0 0 0 4px rgba(11, 18, 32, 0.9), inset 0 0 0 5px rgba(240, 179, 90, 0.55), 0 0 26px var(--amber-glow); }
+.deco-btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+.deco-btn.is-primary { background: linear-gradient(180deg, #e7a84e, #b97424); color: #1b1006; border-color: #ffd08a; box-shadow: inset 0 0 0 4px rgba(255, 220, 160, 0.25), inset 0 0 0 5px rgba(40, 20, 0, 0.35), 0 10px 26px rgba(224, 154, 62, 0.35); }
+.deco-btn.is-primary small { color: rgba(27, 16, 6, 0.75); }
+.deco-btn.is-primary:hover:not(:disabled) { color: #000; box-shadow: inset 0 0 0 4px rgba(255, 230, 180, 0.4), 0 0 34px rgba(255, 190, 100, 0.6); }
+.deco-btn.is-danger { background: linear-gradient(180deg, #c93245, #8a1323); color: #fff0f0; border-color: #ff8f9b; }
+.link-btn { font-family: var(--font-body); font-style: italic; font-size: 1rem; color: var(--text-dim); padding: 10px 12px; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
+.link-btn:hover { color: var(--amber-300); border-color: var(--line); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; min-height: 36px;
+  font-family: var(--font-display); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--amber-300); border: 1px solid var(--line); border-radius: 999px; background: rgba(11, 18, 32, 0.7);
+  backdrop-filter: blur(6px); transition: background 0.2s, color 0.2s;
+}
+.chip:hover:not(:disabled) { background: rgba(240, 179, 90, 0.16); color: #fff; }
+.chip-cost { color: var(--text-dim); }
+
+/* ---------- Tampons ---------- */
+.stamp {
+  position: absolute; z-index: 3; padding: 4px 12px;
+  font-family: var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; font-size: 1.05rem;
+  border: 3px double currentColor; border-radius: 4px; transform: rotate(-10deg);
+  mix-blend-mode: multiply; animation: stampIn 0.45s var(--ease-out) both; pointer-events: none;
+}
+.stamp-dead { color: var(--carmine); bottom: 16%; right: -6%; background: rgba(241, 229, 201, 0.55); mix-blend-mode: normal; }
+.stamp-cleared { color: #2f6e57; top: 40%; left: 50%; translate: -50% -50%; background: rgba(241, 229, 201, 0.75); mix-blend-mode: normal; }
+.stamp-cleared.small { font-size: 0.7rem; padding: 2px 6px; }
+.stamp-contra { position: relative; display: inline-block; color: var(--carmine); font-size: 0.85rem; margin-bottom: 6px; mix-blend-mode: normal; }
+
+/* ---------- Carte d'indice (papier) ---------- */
+.clue-card {
+  position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; text-align: left;
+  padding: 14px 16px; color: var(--paper-ink);
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
+  border-radius: 3px; box-shadow: var(--shadow-card);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
+}
+.clue-card::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(109, 92, 69, 0.3); pointer-events: none; }
+button.clue-card:hover { transform: translateY(-3px) rotate(-0.5deg); box-shadow: var(--shadow-deep); }
+.clue-card.is-fresh { animation: popIn 0.5s var(--ease-spring) both; }
+.clue-card-art { width: 96px; height: 96px; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(255, 220, 160, 0.55), transparent 70%); }
+.clue-card-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(40, 25, 10, 0.35)); }
+.clue-card-place { font-family: var(--font-type); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--paper-muted); }
+.clue-card h4 { font-family: var(--font-display); font-weight: 400; font-size: 1.08rem; letter-spacing: 0.04em; margin: 2px 0 4px; color: #1d150d; }
+.clue-card p { font-family: var(--font-type); font-size: 0.86rem; line-height: 1.5; color: #3a2e22; }
+.clue-card.is-compact { grid-template-columns: 56px 1fr; padding: 10px 12px; gap: 10px; }
+.clue-card.is-compact .clue-card-art { width: 56px; height: 56px; }
+.clue-card.is-compact h4 { font-size: 0.92rem; margin: 0; }
+
+/* ---------- Pluie ---------- */
+.rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+/* ---------- Toasts ---------- */
+.toasts { position: fixed; z-index: 100; left: 50%; bottom: calc(var(--safe-b) + var(--nav-h) + 12px); translate: -50% 0; display: flex; flex-direction: column; gap: 8px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
+.toast {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 12px 18px;
+  background: rgba(11, 18, 32, 0.94); border: 1px solid var(--line); border-left: 4px solid var(--amber-400);
+  box-shadow: var(--shadow-deep); animation: riseIn 0.35s var(--ease-out) both; backdrop-filter: blur(8px);
+}
+.toast strong { font-family: var(--font-display); letter-spacing: 0.08em; font-weight: 400; color: var(--amber-300); }
+.toast span { font-size: 0.95rem; color: var(--text-dim); }
+.toast-good { border-left-color: var(--good); } .toast-good strong { color: #b8f0cf; }
+.toast-bad { border-left-color: var(--carmine); } .toast-bad strong { color: #ffb3bb; }
+
+@media (min-width: 1000px) { .toasts { left: auto; right: 24px; translate: none; bottom: 24px; } }
+.screen-titre .toasts, .screen-verdict .toasts { bottom: calc(var(--safe-b) + 16px); }
+
+/* ---------- Typewriter ---------- */
+.typewriter-ghost { color: transparent; }
+
+/* ---------- Horloge ---------- */
+.clock { display: flex; align-items: center; gap: 10px; }
+.clock svg { flex: none; }
+.clock-rim { fill: rgba(11, 18, 32, 0.9); stroke: var(--amber-400); stroke-width: 1.5; }
+.clock-track { fill: none; stroke: rgba(240, 179, 90, 0.12); stroke-width: 3; }
+.clock-arc { fill: none; stroke: var(--amber-400); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 0.6s var(--ease-out); }
+.clock-tick { stroke: rgba(255, 208, 138, 0.6); stroke-width: 1.2; }
+.clock-hour { stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; transition: transform 0.6s var(--ease-out); }
+.clock-min { stroke: var(--amber-300); stroke-width: 1.4; stroke-linecap: round; }
+.clock-pin { fill: var(--carmine); }
+.clock-text { display: flex; flex-direction: column; line-height: 1.1; text-align: right; }
+.clock-text strong { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; letter-spacing: 0.06em; color: var(--text); }
+.clock-text span { font-size: 0.78rem; font-style: italic; color: var(--text-dim); white-space: nowrap; }
+.clock.is-danger .clock-arc { stroke: var(--carmine); }
+.clock.is-danger .clock-text span { color: #ff9aa5; animation: flicker 2.4s infinite; }
+
+/* ---------- Feuilles / modales ---------- */
+.reveal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(4, 7, 12, 0.72); backdrop-filter: blur(5px); animation: fadeIn 0.25s both; }
+.reveal-inner { width: min(520px, 100%); display: flex; flex-direction: column; gap: 18px; align-items: stretch; animation: riseIn 0.35s var(--ease-out) both; max-height: calc(100dvh - 40px); overflow: auto; }
+.reveal-kicker { font-family: var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.8rem; color: var(--amber-300); text-align: center; }
+.reveal-empty { text-align: center; padding: 30px 24px; background: rgba(11, 18, 32, 0.8); border: 1px solid var(--line-soft); font-size: 1.25rem; font-style: italic; display: flex; flex-direction: column; gap: 10px; }
+.reveal-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.reveal-actions .deco-btn { flex: 1; }
+
+.sheet-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(4, 7, 12, 0.6); display: flex; align-items: flex-end; justify-content: center; animation: fadeIn 0.2s both; }
+.sheet {
+  width: min(680px, 100%); max-height: 78dvh; overflow: auto; padding: 10px 20px calc(20px + var(--safe-b));
+  background: linear-gradient(180deg, var(--ink-800), var(--ink-900)); border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 14px 14px 0 0; box-shadow: var(--shadow-deep); animation: riseIn 0.3s var(--ease-out) both;
+}
+.sheet-grip { width: 44px; height: 4px; border-radius: 4px; background: var(--line); margin: 4px auto 14px; }
+.sheet h3 { color: var(--amber-300); font-size: 1.2rem; }
+.sheet-sub { font-style: italic; color: var(--text-dim); margin: 6px 0 14px; }
+.sheet-foot { font-size: 0.85rem; color: var(--text-faint); font-style: italic; margin-top: 12px; text-align: center; }
+.evidence-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.evidence { display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-align: left; font-size: 0.95rem; background: rgba(241, 229, 201, 0.06); border: 1px solid var(--line-soft); border-radius: 3px; transition: background 0.15s, border-color 0.15s; }
+.evidence:hover { background: rgba(240, 179, 90, 0.14); border-color: var(--line); }
+.evidence img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.evidence-quote { flex: none; width: 44px; height: 44px; display: grid; place-items: center; font-family: var(--font-display); font-size: 0.6rem; letter-spacing: 0.05em; color: var(--ink-900); background: var(--paper-2); border-radius: 50%; text-align: center; line-height: 1; }
+
+.muted { color: var(--text-faint); font-style: italic; }
+.center { text-align: center; }
