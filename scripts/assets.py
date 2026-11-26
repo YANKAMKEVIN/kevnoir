@@ -7,7 +7,7 @@ Les noms bruts suivent la convention : p_<suspect>.png, l_<lieu>.png, o_<objet>.
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets')
+ROOT = os.environ.get('KEVNOIR_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets')
 PERSONS = ['vasseur', 'delorme', 'mbaye', 'carvalho', 'ferrand', 'saintaubin', 'moreau', 'lindqvist', 'cazal', 'diallo', 'brissac', 'marchal']
 PLACES = ['salon', 'bibliotheque', 'docks', 'cabaret', 'atelier', 'serre', 'galerie', 'gazette']
 ITEMS = ['coupepapier', 'chandelier', 'fiole', 'cordon', 'revolver', 'statuette', 'aiguille', 'cle_molette', 'lettre', 'dette', 'photo',

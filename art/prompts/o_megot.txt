@@ -1,0 +1,2 @@
+ICÔNE D'OBJET-INDICE pour un jeu, format CARRÉ. L'objet SEUL, centré, entièrement visible avec une marge, vue de trois quarts légèrement plongeante, éclairage ambre chaud, peint à la gouache avec contour encré. Fond avec une VRAIE TRANSPARENCE (canal alpha), aucun décor, aucune ombre portée au sol, aucun texte.
+OBJET : Un mégot de cigarette avec trace de rouge à lèvres carmin, dans un peu de cendre.

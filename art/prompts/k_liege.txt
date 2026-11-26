@@ -1,0 +1,1 @@
+TEXTURE, format PAYSAGE large 16:9 : un grand tableau de liège d'enquêteur vu bien de face, parfaitement plat, éclairage ambre doux depuis le haut et vignettage bleu d'encre sur les bords, cadre en bois sombre fin sur le pourtour. Le liège est VIDE (aucune feuille, aucune punaise, aucun fil), seulement quelques trous de punaises et marques d'usure. Texture riche et détaillée.
