@@ -20,7 +20,8 @@ export default defineConfig({
   webServer: {
     command: `npx vite preview --port ${PORT} --strictPort`,
     url: BASE,
-    reuseExistingServer: !process.env.CI,
+    // Machine partagée : ne jamais réutiliser un serveur existant (ce pourrait être un autre jeu sur le même port).
+    reuseExistingServer: false,
     timeout: 60_000,
   },
   projects: [

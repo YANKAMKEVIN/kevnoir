@@ -135,6 +135,88 @@ test('tableau de liège : relier et déplacer les cartes au doigt (ou à la sour
   await expect(page.locator('.pin-card.is-selected')).toHaveCount(0);
 });
 
+test('tableau de liège : pincer pour zoomer (deux doigts), Ctrl + molette et boutons', async ({ page, hasTouch, browserName }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openCase(page);
+  const g = await state(page);
+  await page.locator('[data-nav="suspects"]').click();
+  await page.locator(`[data-person="${g.cf.suspects[1]!.id}"]`).click();
+  await page.locator('[data-nav="tableau"]').click();
+  const board = page.locator('.board');
+  const scroller = page.locator('.board-scroll');
+  const autopsy = page.locator('[data-card="clue:autopsie"]');
+  await expect(autopsy).toBeVisible();
+  const zoom = async () => Number(await board.getAttribute('data-zoom'));
+  expect(await zoom()).toBe(1);
+  const cardsBefore = (await state(page)).board.cards;
+
+  if (hasTouch && browserName === 'chromium') {
+    // Vrai pincement : deux points de contact simultanés via le protocole Chrome.
+    const cdp = await page.context().newCDPSession(page);
+    const pinch = async (cx: number, cy: number, from: number, to: number) => {
+      const pts = (d: number) => [{ x: cx - d / 2, y: cy, id: 0 }, { x: cx + d / 2, y: cy, id: 1 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(from) });
+      for (let i = 1; i <= 12; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(from + ((to - from) * i) / 12) });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const box = (await scroller.boundingBox())!;
+    // Écarter les doigts : le tableau grossit.
+    await pinch(box.x + box.width / 2, box.y + box.height / 2, 80, 160);
+    await expect.poll(zoom).toBeGreaterThan(1.5);
+    // Un second pincement posé en partie SUR une carte : la carte ne bouge pas et aucun fil n'est tendu.
+    const card = (await autopsy.boundingBox())!;
+    await pinch(card.x + card.width / 2 + 40, card.y + 40, 160, 80);
+    await expect.poll(zoom).toBeLessThan(1.2);
+    // Rapprocher fortement : le zoom s'arrête à sa borne basse.
+    await pinch(box.x + box.width / 2, box.y + box.height / 2, 250, 20);
+    await expect.poll(zoom).toBe(0.4);
+  } else {
+    // Pavé tactile / Ctrl + molette au-dessus du tableau.
+    const box = (await scroller.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -200);
+    await page.keyboard.up('Control');
+    await expect.poll(zoom).toBeGreaterThan(1.5);
+  }
+  const after = (await state(page)).board;
+  expect(after.threads).toHaveLength(0);
+  expect(after.cards).toEqual(cardsBefore);
+  await expect(page.locator('.pin-card.is-selected')).toHaveCount(0);
+
+  // Les boutons : taille réelle, puis +, puis −, au clavier comme au doigt.
+  await page.getByRole('button', { name: 'Taille réelle' }).click();
+  await expect.poll(zoom).toBe(1);
+  await page.getByRole('button', { name: 'Zoomer', exact: true }).click();
+  await expect.poll(zoom).toBe(1.25);
+  await page.getByRole('button', { name: 'Dézoomer' }).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(zoom).toBe(1);
+  await expect(page.getByRole('button', { name: 'Taille réelle' })).toHaveText('100 %');
+
+  // Zoomé, une carte se glisse toujours de la distance parcourue par le doigt (pas plus, pas moins).
+  await page.getByRole('button', { name: 'Zoomer', exact: true }).click();
+  await page.getByRole('button', { name: 'Zoomer', exact: true }).click();
+  await expect.poll(zoom).toBe(1.563);
+  await autopsy.scrollIntoViewIfNeeded();
+  const b0 = (await autopsy.boundingBox())!;
+  const sx = b0.x + 60;
+  const sy = b0.y + 60;
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  await page.mouse.move(sx + 100, sy + 50, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => (await autopsy.boundingBox())!.x).toBeGreaterThan(b0.x + 90);
+  const b1 = (await autopsy.boundingBox())!;
+  expect(Math.abs(b1.x - b0.x - 100)).toBeLessThan(6);
+  expect(Math.abs(b1.y - b0.y - 50)).toBeLessThan(6);
+  await noHorizontalOverflow(page, 'tableau zoomé');
+  expect(errors).toEqual([]);
+});
+
 test('une sauvegarde corrompue ne casse pas le jeu', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
