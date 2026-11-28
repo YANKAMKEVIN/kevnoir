@@ -39,14 +39,15 @@ export function BoardView() {
   const [detail, setDetail] = useState<CardId | null>(null);
   const [drag, setDrag] = useState<{ id: CardId; x: number; y: number } | null>(null);
   const [threadMenu, setThreadMenu] = useState<Thread | null>(null);
-  const dragInfo = useRef<{ id: CardId; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const dragInfo = useRef<{ id: CardId; sx: number; sy: number; ox: number; oy: number; x: number; y: number; moved: boolean } | null>(null);
+  const moveFrame = useRef(0);
 
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
     const ro = new ResizeObserver(() => setSize({ w: Math.max(MIN_W, el.clientWidth), h: Math.max(MIN_H, el.clientHeight) }));
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); cancelAnimationFrame(moveFrame.current); };
   }, []);
 
   if (!game) return null;
@@ -70,7 +71,7 @@ export function BoardView() {
 
   const onDown = (e: PointerEvent, c: BoardCard) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    dragInfo.current = { id: c.id, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, moved: false };
+    dragInfo.current = { id: c.id, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, x: c.x, y: c.y, moved: false };
   };
   const onMove = (e: PointerEvent) => {
     const d = dragInfo.current;
@@ -79,19 +80,40 @@ export function BoardView() {
     const dy = e.clientY - d.sy;
     if (!d.moved && Math.hypot(dx, dy) < 7) return;
     d.moved = true;
-    setDrag({ id: d.id, x: d.ox + dx / size.w, y: d.oy + dy / size.h });
+    d.x = d.ox + dx / size.w;
+    d.y = d.oy + dy / size.h;
+    // Un seul rendu par image, même si le doigt envoie 120 événements par seconde.
+    if (!moveFrame.current) {
+      moveFrame.current = requestAnimationFrame(() => {
+        moveFrame.current = 0;
+        const cur = dragInfo.current;
+        if (cur?.moved) setDrag({ id: cur.id, x: cur.x, y: cur.y });
+      });
+    }
+  };
+  const endDrag = () => {
+    cancelAnimationFrame(moveFrame.current);
+    moveFrame.current = 0;
+    setDrag(null);
   };
   const onUp = () => {
     const d = dragInfo.current;
     dragInfo.current = null;
     if (!d) return;
     if (!d.moved) { tapCard(d.id); return; }
-    const c = cards.find((k) => k.id === d.id);
-    if (c) { store.dispatch({ t: 'pin', card: d.id, x: c.x, y: c.y }); audio.play('pin'); }
-    setDrag(null);
+    store.dispatch({ t: 'pin', card: d.id, x: d.x, y: d.y });
+    audio.play('pin');
+    endDrag();
+  };
+  // Geste interrompu par le système (appel, notification, défilement) : ni fil ni déplacement.
+  const onCancel = () => {
+    dragInfo.current = null;
+    endDrag();
   };
 
-  const remaining = game.cf.suspects.filter((s) => !personMarks(game, s.id).cleared).length;
+  // Calculé une fois par rendu (et non par carte) : le rendu se répète à chaque image pendant un glisser.
+  const clearedSet = new Set(game.cf.suspects.filter((s) => personMarks(game, s.id).cleared).map((s) => s.id));
+  const remaining = game.cf.suspects.length - clearedSet.size;
 
   return (
     <section class="board-wrap">
@@ -129,12 +151,12 @@ export function BoardView() {
           {cards.map((c, i) => {
             const info = cardLabel(game, c.id);
             const pid = c.id.startsWith('person:') ? (c.id.slice(7) as PersonId) : null;
-            const cleared = pid ? personMarks(game, pid).cleared : false;
+            const cleared = pid ? clearedSet.has(pid) : false;
             const tilt = ((i * 53) % 9) - 4;
             return (
               <div key={c.id} class={`pin-card kind-${info.kind} ${selected === c.id ? 'is-selected' : ''} ${selected && selected !== c.id ? 'is-target' : ''} ${drag?.id === c.id ? 'is-dragging' : ''} ${cleared ? 'is-cleared' : ''}`}
                 style={{ left: `${c.x * size.w}px`, top: `${c.y * size.h}px`, '--tilt': `${tilt}deg` }}
-                onPointerDown={(e) => onDown(e as PointerEvent, c)} onPointerMove={(e) => onMove(e as PointerEvent)} onPointerUp={onUp} onPointerCancel={onUp}
+                onPointerDown={(e) => onDown(e as PointerEvent, c)} onPointerMove={(e) => onMove(e as PointerEvent)} onPointerUp={onUp} onPointerCancel={onCancel}
                 role="button" tabIndex={0} aria-label={info.title} data-card={c.id}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapCard(c.id); } }}>
                 <span class="pushpin" aria-hidden="true" />
