@@ -2,13 +2,16 @@ import { createRng, seedToCode, type Rng } from '../core/rng';
 import { fill, formatHour } from '../core/text';
 import type {
   Alibi, CaseFile, Clue, Difficulty, Fact, ItemIcon, LocationId, MotiveId, PersonId, Profile,
-  Statement, SuspectFile, TraitKey, WeaponId,
+  Statement, SuspectFile, TraitKey,
 } from '../core/types';
 import { CAST, PERSON_IDS, g } from '../data/cast';
 import { MOTIVES, MOTIVE_IDS, WEAPONS, WEAPON_IDS, WOUND_TEXT } from '../data/items';
 import { LOCATION_IDS, PLACES } from '../data/locations';
+import { DECOR, HAIR_SINGULAR, WEAPON_FOUND } from '../data/clueTexts';
 import { DIFFICULTY } from './rules';
-import { candidatesFrom, type Knowledge } from './solver';
+import { verifyCase } from './verify';
+
+export { fullKnowledge, verifyCase } from './verify';
 
 export const SUSPECT_COUNT = 4;
 export const AUTOPSY_ID = 'autopsie';
@@ -42,8 +45,6 @@ function addClue(d: Draft, loc: LocationId, icon: ItemIcon, title: string, text:
   d.clues.push(clue);
   return clue;
 }
-
-const HAIR_SINGULAR: Record<string, string> = { noirs: 'noir', blonds: 'blond', roux: 'roux', gris: 'gris', bruns: 'brun', blancs: 'blanc', aucun: '' };
 
 const HALF = (rng: Rng, a: number, b: number): number => rng.int(a * 2, b * 2) / 2;
 
@@ -89,30 +90,6 @@ function chooseTraits(rng: Rng, suspects: SuspectFile[], culprit: SuspectFile, v
   if (valid.length === 0) return null;
   return rng.pick(valid);
 }
-
-const WEAPON_FOUND: Record<WeaponId, string> = {
-  coupepapier: 'Un coupe-papier en argent ciselé. Une goutte de sang a séché sur la lame.',
-  chandelier: 'Un lourd chandelier de bronze, tordu par un choc. Des cheveux collés à son pied.',
-  fiole: 'Une fiole vide qui sent l’amande amère. Le bouchon porte une trace de doigt.',
-  cordon: 'Un cordon de soie carmin, arraché à un rideau. Ses fibres sont étirées, presque rompues.',
-  revolver: 'Un petit revolver à crosse de nacre. Il manque une balle dans le barillet, et il sent encore la poudre.',
-  statuette: 'Une statuette de panthère en marbre noir. Son socle ébréché porte une tache sombre.',
-  aiguille: 'Une longue aiguille à chapeau ornée d’une perle. La pointe est teintée de rouge.',
-  cle_molette: 'Une clé à molette graisseuse, essuyée à la hâte. Le sang reste dans les rainures.',
-};
-
-const DECOR: { icon: ItemIcon; title: string; text: string }[] = [
-  { icon: 'verre', title: 'Verre oublié', text: 'Un fond de cognac et une trace de lèvres. Un client distrait, rien de plus.' },
-  { icon: 'cle', title: 'Clé sans porte', text: 'Une vieille clé en laiton. Elle n’ouvre rien ici, et l’étiquette est vierge.' },
-  { icon: 'telegramme', title: 'Télégramme banal', text: '« ARRIVONS JEUDI STOP PRÉVOIR PARAPLUIES STOP ». Rien à voir avec l’affaire.' },
-  { icon: 'photo', title: 'Carte postale', text: 'Une photo de vacances au bord de la mer. Des inconnus souriants.' },
-  { icon: 'billet', title: 'Vieux billet', text: 'Un billet de tram de la semaine dernière, détrempé.' },
-  { icon: 'gant', title: 'Gant égaré', text: 'Un gant de laine trop petit pour un adulte. Un enfant l’a perdu ici il y a longtemps.' },
-  { icon: 'megot', title: 'Cendrier froid', text: 'Des mégots froids depuis des jours. Rien de récent.' },
-  { icon: 'carnet', title: 'Liste de courses', text: '« Café, bougies, ficelle, sardines. » Passionnant.' },
-  { icon: 'boue', title: 'Traces de pluie', text: 'De l’eau de pluie et de la boue grise, celle de toutes les rues de Vellune.' },
-  { icon: 'bouton', title: 'Bouton de nacre', text: 'Un petit bouton de chemise, couvert de poussière. Il est là depuis des semaines.' },
-];
 
 function alibiWindow(rng: Rng, tod: number): { from: number; to: number } {
   return { from: tod - HALF(rng, 1, 2), to: tod + HALF(rng, 0.5, 1.5) };
@@ -367,35 +344,4 @@ function tryGenerate(seed: number, difficulty: Difficulty, attempt: number): Cas
     timeBudget: rules.timeBudget, startMinute,
   };
   return verifyCase(cf) ? cf : null;
-}
-
-/** Toutes les informations obtenables dans l'affaire. */
-export function fullKnowledge(cf: CaseFile): Knowledge {
-  const facts: Fact[] = cf.clues.flatMap((c) => c.facts);
-  for (const s of cf.suspects) {
-    for (const stmt of s.statements) facts.push(...stmt.facts);
-  }
-  // Aveux : le coupable admet sa présence et son mobile une fois confondu.
-  return {
-    facts,
-    profiles: Object.fromEntries(cf.suspects.map((s) => [s.id, s.profile])),
-    suspects: cf.suspects.map((s) => s.id),
-  };
-}
-
-/** Vérifie que l'affaire est soluble et sans ambiguïté par deux chemins indépendants. */
-export function verifyCase(cf: CaseFile): boolean {
-  const k = fullKnowledge(cf);
-  const res = candidatesFrom(k);
-  if (res.culprits.length !== 1 || res.culprits[0] !== cf.culprit) return false;
-  // Chemin 1 : les traits seuls désignent le coupable.
-  const traitsOnly = candidatesFrom({ ...k, facts: k.facts.filter((f) => f.type === 'trait') });
-  if (traitsOnly.culprits.length !== 1 || traitsOnly.culprits[0] !== cf.culprit) return false;
-  // Chemin 2 : les alibis seuls (confirmés + brisé).
-  const alibis = candidatesFrom({ ...k, facts: k.facts.filter((f) => f.type === 'alibiConfirme' || f.type === 'alibiBrise') });
-  if (alibis.culprits.length !== 1 || alibis.culprits[0] !== cf.culprit) return false;
-  if (res.weapon !== cf.weapon) return false;
-  const culprit = cf.suspects.find((s) => s.id === cf.culprit);
-  if (!culprit || res.motives[cf.culprit] !== culprit.motive) return false;
-  return true;
 }
