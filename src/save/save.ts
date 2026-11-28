@@ -1,5 +1,6 @@
 import { hashString } from '../core/rng';
 import type { Difficulty } from '../core/types';
+import { isGameAction } from '../engine/actions';
 import type { GameAction } from '../engine/game';
 import type { Rank } from '../engine/scoring';
 
@@ -159,7 +160,7 @@ export function sanitize(raw: Record<string, unknown>): SaveData {
       difficulty: DIFFS.includes(c.difficulty as Difficulty) ? (c.difficulty as Difficulty) : 'commissaire',
       relaxed: bool(c.relaxed, false),
       daily: bool(c.daily, false),
-      log: (c.log as unknown[]).filter((a): a is GameAction => !!a && typeof a === 'object' && typeof (a as { t?: unknown }).t === 'string'),
+      log: (c.log as unknown[]).filter(isGameAction),
       startedAt: typeof c.startedAt === 'string' ? c.startedAt : new Date(0).toISOString(),
     };
   }
@@ -206,6 +207,11 @@ export function writeSave(store: KeyValueStore, data: SaveData): boolean {
   const text = encode(data);
   const previous = safeGet(store, SAVE_KEY);
   if (previous && decode(previous)) safeSet(store, BACKUP_KEY, previous);
+  if (safeSet(store, SAVE_KEY, text)) return true;
+  // Stockage plein : on sacrifie la copie de secours et l'archive corrompue, puis on réessaie.
+  // La sauvegarde principale (même ancienne) n'est jamais supprimée avant d'avoir été remplacée.
+  safeRemove(store, BACKUP_KEY);
+  safeRemove(store, CORRUPT_KEY);
   return safeSet(store, SAVE_KEY, text);
 }
 
@@ -214,6 +220,9 @@ function safeGet(store: KeyValueStore, key: string): string | null {
 }
 function safeSet(store: KeyValueStore, key: string, value: string): boolean {
   try { store.setItem(key, value); return true; } catch { return false; }
+}
+function safeRemove(store: KeyValueStore, key: string): void {
+  try { store.removeItem(key); } catch { /* stockage indisponible : rien à libérer */ }
 }
 
 export function memoryStore(): KeyValueStore & { dump(): Record<string, string> } {

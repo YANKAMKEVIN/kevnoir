@@ -34,6 +34,8 @@ export class Store {
   private kv: KeyValueStore;
   private toastId = 0;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Vrai tant que la dernière écriture a échoué (stockage plein ou bloqué) : on ne prévient qu'une fois. */
+  private saveFailing = false;
 
   constructor(kv: KeyValueStore = browserStore()) {
     this.kv = kv;
@@ -45,6 +47,9 @@ export class Store {
   }
 
   get(): UiState { return this.state; }
+
+  /** La dernière tentative d'écriture a-t-elle échoué ? */
+  get saveFailed(): boolean { return this.saveFailing; }
 
   subscribe(fn: Listener): () => void {
     this.listeners.add(fn);
@@ -60,7 +65,11 @@ export class Store {
   private persist(immediate = false): void {
     const run = () => {
       this.saveTimer = null;
-      writeSave(this.kv, this.state.save);
+      const ok = writeSave(this.kv, this.state.save);
+      if (!ok && !this.saveFailing) {
+        this.toast({ tone: 'bad', title: 'Sauvegarde impossible', text: 'Le stockage du navigateur est plein ou bloqué. La partie continue, mais ne sera pas conservée.' });
+      }
+      this.saveFailing = !ok;
     };
     if (this.saveTimer) clearTimeout(this.saveTimer);
     if (immediate) run();

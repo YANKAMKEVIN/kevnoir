@@ -23,10 +23,10 @@ Affaire du jour (même crime pour tout le monde), codes d'affaire partageables (
 | Génération | Graine → affaire déterministe. Chaque affaire est **vérifiée soluble par deux chemins indépendants** (traits physiques seuls, alibis seuls) avant d'être servie |
 | État | Réducteur pur + journal d'actions : la partie se reconstruit à l'identique depuis la graine et le journal |
 | Sauvegarde | Enveloppe versionnée (v3) + somme de contrôle + migrations v1→v3 + copie de secours + assainissement des champs |
-| Tests | Vitest : 76 tests (générateur sur 750 affaires, solveur, règles, déductions, score, sauvegarde, store) |
+| Tests | Vitest : 101 tests — générateur sur 750 affaires, **tests de propriété** sur 300 graines × 3 grades (solution unique, chaque mensonge confrontable, nuit suffisante avec ≥ 1 h de marge), **fuzz** du moteur (150 parties jouées au hasard, rejouables à l'identique), solveur, règles, déductions, score, sauvegarde (quota plein, JSON corrompu, stockage absent), store, pluie (DPR, pause onglet caché), garde-fou « aucun fichier > 400 lignes » |
 | Bot | Enquêteur automatique qui **ne lit jamais la solution** : 1 200 affaires résolues à 100 % ; équilibrage vérifié (≥ 97 % avant l'aube en Commissaire) |
-| Parcours | Playwright : enquête complète jouée **à travers l'interface** sur ordinateur et mobile, jusqu'à la Gazette, + reprise après rechargement |
-| CI | GitHub Actions : types → tests → build → budget de poids (JS < 60 Ko gzip) → bot Playwright ; publication GitHub Pages |
+| Parcours | Playwright (ordinateur + Pixel 7) : enquête complète jouée **à travers l'interface** jusqu'à la Gazette, reprise après rechargement, tous les écrans sans débordement horizontal, tableau de liège relié et glissé **au doigt**, sauvegarde corrompue |
+| CI | GitHub Actions : types → tests → build → budget de poids (JS < 60 Ko gzip) → bot Playwright → job « CI complète » à rendre obligatoire ; publication GitHub Pages |
 | Perf mobile | 35 Ko de JS gzip, images WebP en deux tailles (`srcset`), pluie en canvas suspendue hors écran, son 100 % procédural (aucun fichier audio), PWA hors ligne |
 
 ## Lancer
@@ -35,7 +35,7 @@ Affaire du jour (même crime pour tout le monde), codes d'affaire partageables (
 npm install
 npm run dev        # http://localhost:5173
 npm run check      # types + tests + build
-npm run e2e        # bot de parcours (après npm run build)
+npm run e2e        # bot de parcours (après npm run build) ; PORT=5xxx pour changer de port
 ```
 
 ## Images

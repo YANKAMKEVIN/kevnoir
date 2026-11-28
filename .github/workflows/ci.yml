@@ -13,6 +13,7 @@ jobs:
   qualite:
     name: Types, tests et build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,6 +22,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # Inclut les tests de propriété (300 graines × 3 grades), le fuzz du moteur,
+      # le bot enquêteur (1 200 affaires) et le garde-fou de taille des fichiers.
       - run: npm test
       - run: npm run build
       - name: Budget de poids (JS < 60 Ko gzip)
@@ -36,6 +39,7 @@ jobs:
   parcours:
     name: Bot de parcours complet (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: qualite
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +50,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npx playwright test
+      - run: npx playwright test --trace off
         env:
           CAPTURES: captures
       - uses: actions/upload-artifact@v4
@@ -56,3 +60,14 @@ jobs:
           path: |
             captures
             playwright-report
+
+  # Point de contrôle unique à exiger dans la protection de branche :
+  # il n'est vert que si toutes les étapes précédentes le sont.
+  verdict:
+    name: CI complète
+    runs-on: ubuntu-latest
+    needs: [qualite, parcours]
+    if: always()
+    steps:
+      - name: Toutes les étapes doivent réussir
+        run: test "${{ needs.qualite.result }}" = success && test "${{ needs.parcours.result }}" = success

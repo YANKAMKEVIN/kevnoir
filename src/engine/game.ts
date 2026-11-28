@@ -3,6 +3,7 @@ import { AUTOPSY_ID, generateCase } from './generator';
 import { COSTS } from './rules';
 import { candidatesFrom, type Deduction, type Knowledge } from './solver';
 import { evaluateLink, type LinkVerdict } from './deductions';
+import { isGameAction } from './actions';
 
 export type CardId = `clue:${string}` | `person:${PersonId}` | `stmt:${string}`;
 
@@ -126,7 +127,30 @@ function ensureCard(s: GameState, id: CardId): GameState {
 
 const fail = (state: GameState, reason: string): ActionResult => ({ ok: false, state, reason });
 
+/** Une carte ne peut aller au tableau que si le joueur l'a réellement obtenue. */
+export function isCardKnown(s: GameState, id: CardId): boolean {
+  if (id.startsWith('clue:')) return s.found.includes(id.slice(5));
+  if (id.startsWith('person:')) return s.interrogated.includes(id.slice(7) as PersonId);
+  return heardStatements(s).some((st) => st.id === id.slice(5));
+}
+
+/**
+ * Réévalue les fils déjà tendus quand le joueur apprend quelque chose
+ * (un profil après interrogatoire, un aveu) : un fil « À vérifier » devient « Ça colle » ou « Écarté ».
+ */
+function refreshThreads(s: GameState): GameState {
+  let changed = false;
+  const threads = s.board.threads.map((t) => {
+    const verdict = evaluateLink(s, t.a, t.b).kind;
+    if (verdict === t.verdict) return t;
+    changed = true;
+    return { ...t, verdict };
+  });
+  return changed ? { ...s, board: { ...s.board, threads } } : s;
+}
+
 export function apply(s0: GameState, action: GameAction): ActionResult {
+  if (!isGameAction(action)) return fail(s0, 'Action illisible.');
   const s = { ...s0, log: [...s0.log, action] };
   if (s0.status === 'verdict') return fail(s0, 'L’affaire est close.');
   const timed = action.t === 'travel' || action.t === 'search' || action.t === 'interrogate' || action.t === 'confront';
@@ -154,7 +178,7 @@ export function apply(s0: GameState, action: GameAction): ActionResult {
       if (!s0.cf.suspects.some((p) => p.id === action.person)) return fail(s0, 'Personne inconnue.');
       if (s0.interrogated.includes(action.person)) return { ok: true, state: s0, event: { kind: 'interrogated', person: action.person } };
       let next = spend({ ...s, interrogated: [...s0.interrogated, action.person] }, COSTS.interrogate);
-      next = ensureCard(next, `person:${action.person}`);
+      next = refreshThreads(ensureCard(next, `person:${action.person}`));
       return { ok: true, state: next, event: { kind: 'interrogated', person: action.person } };
     }
     case 'confront': {
@@ -167,7 +191,7 @@ export function apply(s0: GameState, action: GameAction): ActionResult {
       const conf = [...s0.confrontations, { statement: st.id, evidence: action.evidence, success }];
       if (success) {
         let next = spend({ ...s, broken: [...s0.broken, st.id], confrontations: conf }, COSTS.confront);
-        next = ensureCard(next, `stmt:${st.id}`);
+        next = refreshThreads(ensureCard(next, `stmt:${st.id}`));
         return { ok: true, state: next, event: { kind: 'cracked', statement: st } };
       }
       const next = spend({ ...s, confrontations: conf }, COSTS.confront + COSTS.wrongConfrontPenalty);
@@ -175,6 +199,7 @@ export function apply(s0: GameState, action: GameAction): ActionResult {
     }
     case 'pin': {
       const exists = s0.board.cards.some((c) => c.id === action.card);
+      if (!exists && !isCardKnown(s0, action.card)) return fail(s0, 'Vous ne disposez pas de cet élément.');
       const x = Math.min(0.96, Math.max(0.04, action.x));
       const y = Math.min(0.94, Math.max(0.06, action.y));
       const cards = exists
@@ -189,6 +214,8 @@ export function apply(s0: GameState, action: GameAction): ActionResult {
     }
     case 'link': {
       if (action.a === action.b) return fail(s0, 'Un fil a besoin de deux bouts.');
+      const onBoard = (id: CardId) => s0.board.cards.some((c) => c.id === id);
+      if (!onBoard(action.a) || !onBoard(action.b)) return fail(s0, 'Épinglez d’abord ces éléments au tableau.');
       const has = s0.board.threads.some((t) => (t.a === action.a && t.b === action.b) || (t.a === action.b && t.b === action.a));
       if (has) return fail(s0, 'Ces deux éléments sont déjà reliés.');
       const verdict = evaluateLink(s0, action.a, action.b);
@@ -200,6 +227,7 @@ export function apply(s0: GameState, action: GameAction): ActionResult {
       return { ok: true, state: { ...s, board: { ...s0.board, threads } }, event: { kind: 'board' } };
     }
     case 'accuse': {
+      if (!s0.cf.suspects.some((p) => p.id === action.accusation.culprit)) return fail(s0, 'Cette personne n’est pas suspecte.');
       return { ok: true, state: { ...s, accusation: action.accusation, status: 'verdict' }, event: { kind: 'verdict' } };
     }
   }

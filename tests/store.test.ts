@@ -55,3 +55,18 @@ describe('contrôleur de partie (store)', () => {
     expect(new Store(kv).resume()).toBe(false);
   });
 });
+
+describe('contrôleur : sauvegarde en échec', () => {
+  it('prévient une seule fois quand le stockage refuse d’écrire, et la partie continue', () => {
+    const kv = { getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => undefined };
+    const st = new Store(kv);
+    st.startCase({ seed: 7, difficulty: 'inspecteur' });
+    st.flush();
+    expect(st.saveFailed).toBe(true);
+    expect(st.get().toasts.filter((t) => t.title === 'Sauvegarde impossible')).toHaveLength(1);
+    st.dispatch({ t: 'travel', loc: st.get().game!.cf.crimeScene });
+    st.flush();
+    expect(st.get().toasts.filter((t) => t.title === 'Sauvegarde impossible')).toHaveLength(1);
+    expect(st.get().game!.location).toBe(st.get().game!.cf.crimeScene);
+  });
+});
