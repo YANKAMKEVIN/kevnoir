@@ -5,6 +5,7 @@ import { CAST } from '../../data/cast';
 import { clueById, statementById, type BoardCard, type CardId, type GameState, type Thread } from '../../engine/game';
 import { personMarks, type LinkKind } from '../../engine/deductions';
 import { art, item, portrait } from '../assets';
+import { useBoardZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../boardZoom';
 import { ClueCard } from '../components/ClueCard';
 import { store, useStore } from '../store';
 
@@ -41,6 +42,13 @@ export function BoardView() {
   const [threadMenu, setThreadMenu] = useState<Thread | null>(null);
   const dragInfo = useRef<{ id: CardId; sx: number; sy: number; ox: number; oy: number; x: number; y: number; moved: boolean } | null>(null);
   const moveFrame = useRef(0);
+  // Un second doigt se pose : le geste devient un pincement, sans fil ni déplacement de carte.
+  const { zoom, zoomAt, isPinching } = useBoardZoom(wrap, () => {
+    dragInfo.current = null;
+    cancelAnimationFrame(moveFrame.current);
+    moveFrame.current = 0;
+    setDrag(null);
+  });
 
   useEffect(() => {
     const el = wrap.current;
@@ -70,6 +78,7 @@ export function BoardView() {
   };
 
   const onDown = (e: PointerEvent, c: BoardCard) => {
+    if (isPinching()) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     dragInfo.current = { id: c.id, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, x: c.x, y: c.y, moved: false };
   };
@@ -80,8 +89,8 @@ export function BoardView() {
     const dy = e.clientY - d.sy;
     if (!d.moved && Math.hypot(dx, dy) < 7) return;
     d.moved = true;
-    d.x = d.ox + dx / size.w;
-    d.y = d.oy + dy / size.h;
+    d.x = d.ox + dx / (size.w * zoom);
+    d.y = d.oy + dy / (size.h * zoom);
     // Un seul rendu par image, même si le doigt envoie 120 événements par seconde.
     if (!moveFrame.current) {
       moveFrame.current = requestAnimationFrame(() => {
@@ -118,7 +127,8 @@ export function BoardView() {
   return (
     <section class="board-wrap">
       <div class="board-scroll" ref={wrap}>
-        <div class="board" style={{ width: `${size.w}px`, height: `${size.h}px`, backgroundImage: `url(${art('liege')})` }}>
+        <div class="board-sizer" style={{ width: `${size.w * zoom}px`, height: `${size.h * zoom}px` }}>
+        <div class="board" data-zoom={zoom} style={{ width: `${size.w}px`, height: `${size.h}px`, backgroundImage: `url(${art('liege')})`, transform: zoom === 1 ? undefined : `scale(${zoom})` }}>
           <svg class="threads" width={size.w} height={size.h} aria-hidden="true">
             <defs>
               <filter id="yarn-shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-opacity="0.5" /></filter>
@@ -170,13 +180,19 @@ export function BoardView() {
             );
           })}
         </div>
+        </div>
       </div>
 
       <div class="board-hud">
         {selected
           ? <p><strong>Fil tendu depuis « {cardLabel(game, selected).title} ».</strong> Touchez une autre carte pour les relier.</p>
-          : <p>Touchez deux cartes pour tendre un fil. Faites-les glisser pour ranger le tableau. <span class="board-count">Suspects non écartés : {remaining}/4</span></p>}
+          : <p>Touchez deux cartes pour tendre un fil. Faites-les glisser pour ranger le tableau, pincez pour zoomer. <span class="board-count">Suspects non écartés : {remaining}/4</span></p>}
         {selected && <button class="chip" onClick={() => setSelected(null)}>Annuler</button>}
+        <div class="board-zoom" role="group" aria-label="Zoom du tableau (ou pincez à deux doigts)">
+          <button class="chip" onClick={() => zoomAt(zoom / ZOOM_STEP)} disabled={zoom <= ZOOM_MIN} aria-label="Dézoomer">−</button>
+          <button class="chip board-zoom-level" onClick={() => zoomAt(1)} aria-label="Taille réelle" title="Taille réelle">{Math.round(zoom * 100)} %</button>
+          <button class="chip" onClick={() => zoomAt(zoom * ZOOM_STEP)} disabled={zoom >= ZOOM_MAX} aria-label="Zoomer">+</button>
+        </div>
       </div>
 
       {detail && (
