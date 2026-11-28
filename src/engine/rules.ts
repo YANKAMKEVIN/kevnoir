@@ -38,5 +38,10 @@ export const DIFFICULTY: Record<Difficulty, DifficultyRules> = {
   },
 };
 
-/** Minute de la nuit à laquelle l'aube se lève (6 h 30 le lendemain). */
+/**
+ * Minute de la nuit à laquelle l'aube se lève (6 h 30 le lendemain).
+ * NON UTILISÉE pour l'instant : l'aube réelle d'une partie est `startMinute + timeBudget`
+ * (vers 5 h 25 en moyenne). Aligner l'une sur l'autre changerait l'équilibrage :
+ * décision laissée à Kevin (voir README, « Décisions en attente »).
+ */
 export const DAWN_MINUTE = 30 * 60 + 30;
