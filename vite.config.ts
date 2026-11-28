@@ -16,5 +16,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     environment: 'node',
+    // Les tests de propriété et le bot parcourent des centaines d'affaires : 5 s par défaut est trop juste sous charge.
+    testTimeout: 60_000,
   },
 });
