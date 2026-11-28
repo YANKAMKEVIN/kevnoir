@@ -105,3 +105,67 @@ describe('sauvegarde versionnée', () => {
     expect(typeof env.checksum).toBe('string');
   });
 });
+
+describe('stockage plein ou indisponible', () => {
+  /** Stockage à quota : refuse toute écriture qui dépasserait `limit` caractères au total. */
+  function quotaStore(limit: number): KeyValueStore & { m: Map<string, string> } {
+    const m = new Map<string, string>();
+    const size = () => [...m.values()].reduce((n, v) => n + v.length, 0);
+    return {
+      m,
+      getItem: (k) => m.get(k) ?? null,
+      setItem: (k, v) => {
+        const prev = m.get(k)?.length ?? 0;
+        if (size() - prev + v.length > limit) throw new DOMException('quota', 'QuotaExceededError');
+        m.set(k, v);
+      },
+      removeItem: (k) => void m.delete(k),
+    };
+  }
+
+  it('stockage plein : libère la copie de secours pour écrire la sauvegarde principale', () => {
+    const small = defaultSave();
+    const big = { ...defaultSave(), stats: { ...defaultSave().stats, played: 12345, history: Array.from({ length: 40 }, () => ({ code: 'AAA-BBB', difficulty: 'commissaire' as const, score: 1, rank: 'C' as const, solved: true, date: '2026-01-01', daily: false })) } };
+    const a = encode(small).length;
+    const b = encode(big).length;
+    // Assez de place pour la grosse sauvegarde seule, pas pour elle + la copie de secours.
+    const kv = quotaStore(b + Math.floor(a / 2));
+    expect(writeSave(kv, small)).toBe(true);
+    expect(writeSave(kv, big)).toBe(true);
+    expect(kv.getItem(BACKUP_KEY)).toBeNull();
+    expect(loadSave(kv).data.stats.played).toBe(12345);
+  });
+
+  it('stockage totalement plein : échec signalé, ancienne sauvegarde intacte', () => {
+    const kv = quotaStore(10_000);
+    writeSave(kv, defaultSave());
+    const before = kv.getItem(SAVE_KEY);
+    kv.setItem('autre-appli', 'x'.repeat(10_000 - kv.m.get(SAVE_KEY)!.length - (kv.m.get(BACKUP_KEY)?.length ?? 0)));
+    const huge = { ...defaultSave(), stats: { ...defaultSave().stats, history: Array.from({ length: 50 }, () => ({ code: 'AAA-BBB', difficulty: 'commissaire' as const, score: 1, rank: 'C' as const, solved: true, date: '2026-01-01', daily: false })) } };
+    expect(writeSave(kv, huge)).toBe(false);
+    expect(kv.getItem(SAVE_KEY)).toBe(before);
+    expect(loadSave(kv).outcome).toBe('ok');
+  });
+
+  it('JSON valide mais enveloppe absurde : traité comme corrompu', () => {
+    for (const text of ['null', '[]', '42', '{"v":"3"}', '{"v":3,"data":null}', '{"v":3,"data":{},"checksum":"faux"}']) {
+      const kv = memoryStore();
+      kv.setItem(SAVE_KEY, text);
+      expect(loadSave(kv), text).toEqual({ data: defaultSave(), outcome: 'corrupt' });
+    }
+  });
+
+  it('localStorage absent : le navigateur retombe sur un stockage en mémoire', async () => {
+    const { browserStore } = await import('../src/save/save');
+    const g = globalThis as { localStorage?: unknown };
+    const saved = g.localStorage;
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => { throw new Error('SecurityError'); } });
+    try {
+      const kv = browserStore();
+      expect(writeSave(kv, defaultSave())).toBe(true);
+      expect(loadSave(kv).outcome).toBe('ok');
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: saved, writable: true });
+    }
+  });
+});
