@@ -21,15 +21,19 @@ async function noHorizontalOverflow(page: Page, where: string) {
   expect(scroll, `débordement horizontal : ${where}`).toBeLessThanOrEqual(width);
 }
 
-async function openCase(page: Page, seed = SEED) {
+async function openCase(page: Page, opts: { reducedMotion?: boolean } = {}) {
   await page.goto('/');
   await page.getByRole('button', { name: /Rouvrir un dossier/ }).click();
-  await page.getByLabel('Code du dossier').fill(seedToCode(seed));
+  await page.getByLabel('Code du dossier').fill(seedToCode(SEED));
   await page.getByRole('button', { name: /Ouvrir le dossier/ }).click();
   await expect(page.locator('.dossier')).toBeVisible();
-  // En animations réduites, le dossier s'affiche d'un coup : pas de bouton « Tout lire ».
   const readAll = page.getByRole('button', { name: 'Tout lire' });
-  if (await readAll.isVisible()) await readAll.click();
+  if (opts.reducedMotion) {
+    // Animations réduites : le dossier s'affiche d'un coup, le bouton « Tout lire » n'existe jamais.
+    await expect(readAll).toHaveCount(0);
+  } else {
+    await readAll.click();
+  }
   await page.locator('[data-testid="commencer"]').click();
   await expect(page.locator('.postcards')).toBeVisible();
 }
@@ -59,8 +63,8 @@ test('tous les écrans s’affichent sans erreur ni débordement', async ({ page
   await noHorizontalOverflow(page, 'archives');
   await page.getByRole('button', { name: /Retour/ }).first().click();
 
-  // Enquête : chaque onglet du dock.
-  await openCase(page);
+  // Enquête : chaque onglet du dock (les animations réduites restent actives).
+  await openCase(page, { reducedMotion: true });
   await noHorizontalOverflow(page, 'ville');
   const g = await state(page);
   await page.locator(`[data-loc="${g.cf.crimeScene}"]`).click();

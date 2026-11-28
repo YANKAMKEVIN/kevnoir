@@ -26,7 +26,10 @@ export function BriefingScreen() {
   const { cf } = game;
   const autopsy = clueById(cf, AUTOPSY_ID);
   const instant = save.settings.reducedMotion;
-  const allTyped = line >= cf.brief.length;
+  // En animations réduites, tout le dossier s'affiche d'un seul rendu : pas de cascade ligne par ligne
+  // (qui faisait clignoter « Tout lire » et décaler la mise en page pendant plusieurs rendus).
+  const shown = instant ? cf.brief.length : line;
+  const allTyped = shown >= cf.brief.length;
 
   const begin = () => {
     audio.unlock();
@@ -54,9 +57,9 @@ export function BriefingScreen() {
           </aside>
           <section class="dossier-text">
             <h2>{cf.title}</h2>
-            {cf.brief.map((t, i) => i <= line && (
+            {cf.brief.map((t, i) => i <= shown && (
               <p key={i} class="brief-line">
-                <Typewriter text={t} speed={16} instant={instant || i < line} onDone={() => setLine((l) => Math.max(l, i + 1))} />
+                <Typewriter text={t} speed={16} instant={instant || i < shown} onDone={() => setLine((l) => Math.max(l, i + 1))} />
               </p>
             ))}
             {allTyped && autopsy && <div class="brief-autopsy"><ClueCard clue={autopsy} /></div>}
