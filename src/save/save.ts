@@ -1,5 +1,6 @@
 import { hashString } from '../core/rng';
 import type { Difficulty } from '../core/types';
+import { isGameAction } from '../engine/actions';
 import type { GameAction } from '../engine/game';
 import type { Rank } from '../engine/scoring';
 
@@ -159,7 +160,7 @@ export function sanitize(raw: Record<string, unknown>): SaveData {
       difficulty: DIFFS.includes(c.difficulty as Difficulty) ? (c.difficulty as Difficulty) : 'commissaire',
       relaxed: bool(c.relaxed, false),
       daily: bool(c.daily, false),
-      log: (c.log as unknown[]).filter((a): a is GameAction => !!a && typeof a === 'object' && typeof (a as { t?: unknown }).t === 'string'),
+      log: (c.log as unknown[]).filter(isGameAction),
       startedAt: typeof c.startedAt === 'string' ? c.startedAt : new Date(0).toISOString(),
     };
   }
