@@ -13,6 +13,7 @@ import { App } from './ui/App';
 import { store } from './ui/store';
 import { initNatif, isNative } from './native/natif';
 import { ongletPrecedent } from './native/retour';
+import { art } from './ui/assets';
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);
@@ -39,6 +40,13 @@ initNatif({
 });
 
 // Dans l'appli, les fichiers sont déjà embarqués : pas de service worker.
+// Dans l'appli, le journal natif dit si les illustrations se décodent (vérifié sur le simulateur iOS).
+if (isNative()) {
+  const urls = [art('titre'), art('bureau'), art('liege')];
+  void Promise.all(urls.map((u) => { const i = new Image(); i.src = u; return i.decode().then(() => 1, () => 0); }))
+    .then((ok) => console.info(`KEVNOIR illustrations ${ok.reduce<number>((a, b) => a + b, 0)}/${urls.length}`));
+}
+
 if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined); });
 }
