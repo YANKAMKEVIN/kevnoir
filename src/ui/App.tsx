@@ -1,7 +1,7 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { audio } from '../audio/audio';
 import { Toasts } from './components/Toasts';
-import { useRefocus } from './focus';
+import { refocus } from './focus';
 import { useReducedMotion } from './motion';
 import { ArchivesScreen } from './screens/ArchivesScreen';
 import { BriefingScreen } from './screens/BriefingScreen';
@@ -15,7 +15,11 @@ export function App() {
   const screen = useStore((s) => s.screen);
   const settings = useStore((s) => s.save.settings);
   const outcome = useStore((s) => s.loadOutcome);
-  const root = useRefocus<HTMLDivElement>(screen);
+  const root = useRef<HTMLDivElement>(null);
+  // Changement d'écran : si le focus est perdu, il va au contenu de l'enquête quand il y en a un
+  // (sinon à l'application). Sans cela, selon l'ordre des effets, l'enquête s'ouvrait parfois avec
+  // le focus sur le conteneur général au lieu de la scène.
+  useEffect(() => { refocus(root.current?.querySelector<HTMLElement>('main.stage') ?? root.current); }, [screen]);
   const reduced = useReducedMotion();
 
   useEffect(() => { audio.configure(settings.sound, settings.volume); }, [settings.sound, settings.volume]);
