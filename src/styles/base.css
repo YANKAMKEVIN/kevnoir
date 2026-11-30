@@ -61,3 +61,9 @@ p { margin: 0; }
 @keyframes flicker {
   0%, 100% { opacity: 1; } 41% { opacity: 1; } 42% { opacity: 0.55; } 43% { opacity: 1; } 77% { opacity: 1; } 78% { opacity: 0.7; } 80% { opacity: 1; }
 }
+
+/* Appli Android et iOS : pas de flous ni de mélanges plein écran (coûteux sur les téléphones modestes). */
+.natif .grain::after { mix-blend-mode: normal; opacity: 0.035; }
+.natif .reveal { backdrop-filter: none; background: rgba(4, 7, 12, 0.88); }
+.natif .toast { backdrop-filter: none; }
+.natif .chip { backdrop-filter: none; }

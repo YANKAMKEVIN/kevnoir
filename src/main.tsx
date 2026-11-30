@@ -11,6 +11,8 @@ import './styles/game.css';
 import { render } from 'preact';
 import { App } from './ui/App';
 import { store } from './ui/store';
+import { initNatif, isNative } from './native/natif';
+import { ongletPrecedent } from './native/retour';
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);
@@ -18,6 +20,25 @@ if (root) render(<App />, root);
 // Accès de test (bot de parcours Playwright) : lecture de l'état et actions du moteur.
 (window as unknown as { __KEVNOIR__: unknown }).__KEVNOIR__ = { store };
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol === 'https:') {
+// Appli Android et iOS : bouton retour (comme Échap) et passage en arrière-plan.
+const fenetre = (): boolean => !!document.querySelector('[role=dialog][aria-modal=true]');
+/** Lien « ← Retour » d'un sous-menu du titre (grade, code d'un dossier). */
+const retourSousMenu = (): HTMLButtonElement | undefined =>
+  [...document.querySelectorAll<HTMLButtonElement>('.title-content .link-btn')].find((b) => b.textContent?.trim().startsWith('←'));
+initNatif({
+  etatRetour: () => { const s = store.get(); return { ecran: s.screen, fenetre: fenetre(), sousMenu: !!retourSousMenu(), onglet: s.tab }; },
+  retour: (a) => {
+    // Les fenêtres se ferment sur Échap (écouté sur le document, voir ui/focus.ts).
+    if (a === 'fermer') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    else if (a === 'sousMenu') retourSousMenu()?.click();
+    else if (a === 'onglet') store.tab(ongletPrecedent(store.get().tab));
+    else { store.flush(); store.go('titre'); }
+  },
+  // L'appli passe derrière : l'affaire est enregistrée tout de suite (le système peut la fermer).
+  veille: (cachee) => { if (cachee) store.flush(); },
+});
+
+// Dans l'appli, les fichiers sont déjà embarqués : pas de service worker.
+if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined); });
 }
