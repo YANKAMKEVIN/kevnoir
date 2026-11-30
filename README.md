@@ -15,8 +15,15 @@ Affaire du jour (même crime pour tout le monde), codes d'affaire partageables (
 trois grades (Inspecteur, Commissaire, Légende), mode détente sans limite de temps, archives et séries.
 
 **Au clavier** : tout se joue avec Tab, Entrée et Échap. Le focus suit chaque changement d'écran ou d'onglet, les
-fenêtres le gardent (Tab ne sort pas) et se ferment avec Échap ; sur le tableau, Entrée tend un fil, Échap le lâche,
+fenêtres le gardent (Tab ne sort pas) et se ferment avec Échap ; Échap revient aussi en arrière depuis les
+sous-menus du titre, les réglages et les archives ; sur le tableau, Entrée tend un fil, Échap le lâche,
 les flèches déplacent la carte (Maj + flèche : pas plus grand).
+
+**Au doigt** : chaque commande offre une cible d'au moins 44 × 44 px (les petites pastilles du tableau gardent
+leur dessin, leur zone de toucher est élargie).
+
+**Animations** : « Selon l'appareil » par défaut (suit le réglage « réduire les animations » du téléphone ou de
+l'ordinateur, même s'il change pendant la partie), ou « Réduites » / « Complètes » au choix du joueur.
 
 ## Technique
 
@@ -26,10 +33,10 @@ les flèches déplacent la carte (Maj + flèche : pas plus grand).
 | Architecture | `core/` (RNG, textes) · `data/` (casting, lieux, objets) · `engine/` (générateur, solveur, règles, état rejouable, déductions, score, bot) · `save/` · `ui/` · `audio/` |
 | Génération | Graine → affaire déterministe. Chaque affaire est **vérifiée soluble par deux chemins indépendants** (traits physiques seuls, alibis seuls) avant d'être servie |
 | État | Réducteur pur + journal d'actions : la partie se reconstruit à l'identique depuis la graine et le journal |
-| Sauvegarde | Enveloppe versionnée (v3) + somme de contrôle + migrations v1→v3 + copie de secours + assainissement des champs |
-| Tests | Vitest : 118 tests — générateur sur 750 affaires, **tests de propriété** sur 300 graines × 3 grades (solution unique, chaque mensonge confrontable, nuit suffisante avec ≥ 1 h de marge), **fuzz** du moteur (150 parties jouées au hasard, rejouables à l'identique), solveur, règles, déductions, score, sauvegarde (quota plein, JSON corrompu, stockage absent), store, pluie (DPR, pause onglet caché), garde-fou « aucun fichier > 400 lignes », calculs du zoom du tableau, fenêtres accessibles (focus, Tab, Échap), affaire du jour finie après minuit |
+| Sauvegarde | Enveloppe versionnée (v4) + somme de contrôle + migrations v1→v4 + copie de secours + assainissement des champs ; une sauvegarde d'une version plus récente du jeu n'est jamais écrasée |
+| Tests | Vitest : 123 tests — générateur sur 750 affaires, **tests de propriété** sur 300 graines × 3 grades (solution unique, chaque mensonge confrontable, nuit suffisante avec ≥ 1 h de marge), **fuzz** du moteur (150 parties jouées au hasard, rejouables à l'identique), solveur, règles, déductions, score, sauvegarde (quota plein, JSON corrompu, stockage absent), store, pluie (DPR, pause onglet caché), garde-fou « aucun fichier > 400 lignes », calculs du zoom du tableau, fenêtres accessibles (focus, Tab, Échap), affaire du jour finie après minuit, animations selon l'appareil |
 | Bot | Enquêteur automatique qui **ne lit jamais la solution** : 1 200 affaires résolues à 100 % ; équilibrage vérifié (≥ 97 % avant l'aube en Commissaire) |
-| Parcours | Playwright (ordinateur + Pixel 7) : enquête complète jouée **à travers l'interface** jusqu'à la Gazette, reprise après rechargement, tous les écrans sans débordement horizontal, tableau de liège relié et glissé **au doigt**, **pincé pour zoomer à deux doigts** (vrais événements tactiles), Ctrl + molette et boutons de zoom, sauvegarde corrompue, **enquête entière au clavier**, dossier partagé rouvert au bon grade, **24 captures de référence comparées** |
+| Parcours | Playwright (ordinateur + Pixel 7) : enquête complète jouée **à travers l'interface** jusqu'à la Gazette, reprise après rechargement, tous les écrans sans débordement horizontal, tableau de liège relié et glissé **au doigt**, **pincé pour zoomer à deux doigts** (vrais événements tactiles), Ctrl + molette et boutons de zoom, sauvegarde corrompue, **enquête entière au clavier**, dossier partagé rouvert au bon grade, Échap = retour, **cibles de 44 px au doigt sur chaque écran**, animations qui suivent le système, sauvegarde plus récente protégée, **24 captures de référence comparées** |
 | CI | GitHub Actions : types → tests → build → budget de poids (JS < 60 Ko gzip) → bot Playwright → job « CI complète » à rendre obligatoire ; publication GitHub Pages |
 | Perf mobile | 35 Ko de JS gzip, images WebP en deux tailles (`srcset`), pluie en canvas suspendue hors écran, son 100 % procédural (aucun fichier audio), PWA hors ligne |
 
@@ -53,7 +60,6 @@ Pour les refaire : `npm run build && CAPTURES=captures npm run e2e`.
 - **Affaire du jour ratée** : seule une affaire du jour *résolue* la verrouille ; ratée, elle peut être rejouée
   (en connaissant déjà le coupable). De même, relancer l'affaire du jour pendant qu'elle est en cours la recommence
   de zéro. Rien n'a été changé : c'est une règle de jeu.
-- **Animations réduites** : le réglage du jeu ne suit pas encore la préférence du système (`prefers-reduced-motion`).
 
 ## Lancer
 
@@ -61,7 +67,7 @@ Pour les refaire : `npm run build && CAPTURES=captures npm run e2e`.
 npm install
 npm run dev        # http://localhost:5173
 npm run check      # types + tests + build
-npm run e2e        # bot de parcours (après npm run build) ; PORT=5xxx pour changer de port
+npm run e2e        # bot de parcours (après npm run build) ; port au hasard entre 5200 et 5999, ou PORT=5xxx
 ```
 
 ## Images
