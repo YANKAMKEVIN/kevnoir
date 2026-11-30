@@ -74,3 +74,21 @@ npm run e2e        # bot de parcours (après npm run build) ; port au hasard ent
 
 Toutes les illustrations sont originales, générées avec Codex à partir de prompts de direction artistique
 (`art/prompts/`), puis converties par `scripts/assets.py` (WebP, deux tailles, recadrage).
+
+## Appli Android
+
+Kevnoir existe aussi en appli Android (Capacitor) : plein écran, icône et écran de démarrage tirés de l'illustration du titre (l'enquêtrice au parapluie sous la pluie de Vellune), polices et images embarquées (aucune connexion nécessaire, pas de service worker dans l'appli).
+
+- **Télécharger** : [kevnoir.apk](https://github.com/yankamkevin/kevnoir/releases/latest/download/kevnoir.apk) (dernière version publiée).
+- **Bouton retour** (`src/native/retour.ts`) : il ferme la fenêtre ouverte comme Échap ; pendant l'enquête, il remonte d'un onglet (interrogatoire → suspects → ville) puis ramène au titre, l'affaire enregistrée ; sur le titre, un sous-menu revient au menu principal ; depuis le menu principal, il quitte l'appli.
+- **Arrière-plan** : l'affaire est enregistrée tout de suite.
+- **CI** (`.github/workflows/android.yml`) : construction de l'APK, puis parcours au doigt sur un émulateur Android (`e2e/android.mjs`, un lieu visité au doigt) ; à chaque fusion sur `main`, l'APK est publié dans les Releases (`android-v<version>`).
+
+```bash
+npm run mobile:sync     # build + contrôle de dist/ + copie dans android/
+npm run mobile:icones   # icônes et écran de démarrage depuis public/assets/ui/titre-1920.webp
+npm run mobile:apk      # APK signé (clé fournie par KEV_KEYSTORE)
+npm run mobile:test     # parcours au doigt sur un Android branché (adb)
+```
+
+Signature : `bash mobile/creer-cle.sh kevnoir` crée la clé et l'enregistre dans les secrets GitHub (jamais dans le dépôt).

@@ -1,0 +1,18 @@
+{
+  "appId": "dev.kevin.kevnoir",
+  "appName": "Kevnoir",
+  "webDir": "dist",
+  "backgroundColor": "#070b14",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#070b14",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "hidden": true
+    }
+  }
+}
