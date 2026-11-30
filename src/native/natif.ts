@@ -15,13 +15,16 @@ export interface JeuNatif {
   veille(active: boolean): void;
 }
 
-/** Vrai dans l'appli Android. */
+/** Vrai dans l'appli (Android ou iOS). */
 export const isNative = (): boolean => Capacitor.isNativePlatform();
 
 /** Branche le bouton retour et la mise en arrière-plan (sans effet dans le navigateur). */
 export function initNatif(app: JeuNatif): void {
   if (!isNative()) return;
   document.documentElement.classList.add('natif');
+  // Dans l'appli, pas de zoom au pincement (comme une appli native) ; le site web, lui, le garde.
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !vp.getAttribute('content')?.includes('user-scalable')) vp.setAttribute('content', `${vp.getAttribute('content')}, maximum-scale=1, user-scalable=no`);
   // Événements envoyés par MainActivity (voir pourquoi là-bas) : retour, arrière-plan, retour au premier plan.
   document.addEventListener('kevretour', () => {
     const a = actionRetour(app.etatRetour());
