@@ -15,12 +15,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 button:disabled { cursor: not-allowed; opacity: 0.45; }
 img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: none; }
 :focus-visible { outline: 2px solid var(--amber-300); outline-offset: 3px; }
+/* Conteneurs qui reçoivent le focus au changement d'écran (pour que Tab reparte du nouveau contenu) : pas de cadre. */
+[tabindex="-1"]:focus { outline: none; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em; margin: 0; }
 p { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
   animation-duration: 0.001ms !important;
+  /* Sans délai non plus : sinon menus et cartes restaient invisibles le temps de leur retard d'entrée. */
+  animation-delay: 0s !important;
+  transition-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
 }

@@ -26,6 +26,9 @@ async function openCase(page: Page, opts: { reducedMotion?: boolean } = {}) {
   await page.getByRole('button', { name: /Rouvrir un dossier/ }).click();
   await page.getByLabel('Code du dossier').fill(seedToCode(SEED));
   await page.getByRole('button', { name: /Ouvrir le dossier/ }).click();
+  // Le grade se choisit après le code (il change le temps et les pistes du dossier).
+  await expect(page.locator('.panel-title')).toHaveText(`Dossier ${seedToCode(SEED)}`);
+  await page.locator('[data-difficulty="commissaire"]').click();
   await expect(page.locator('.dossier')).toBeVisible();
   const readAll = page.getByRole('button', { name: 'Tout lire' });
   if (opts.reducedMotion) {

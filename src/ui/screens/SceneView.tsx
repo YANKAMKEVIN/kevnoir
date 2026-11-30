@@ -5,6 +5,7 @@ import { PLACES } from '../../data/locations';
 import { COSTS } from '../../engine/rules';
 import { item, scene, sceneSrcSet } from '../assets';
 import { ClueCard } from '../components/ClueCard';
+import { Modal } from '../components/Modal';
 import { store, useStore } from '../store';
 
 const EMPTY_LINES = [
@@ -132,8 +133,8 @@ export function SceneView() {
       </div>
 
       {reveal && (
-        <div class="reveal" role="dialog" aria-modal="true" onClick={() => setReveal(null)}>
-          <div class="reveal-inner" onClick={(e) => e.stopPropagation()}>
+        <Modal onClose={() => setReveal(null)} label={reveal.kind === 'clue' ? `Indice trouvé : ${reveal.clue.title}` : reveal.label}
+          fallback={['.hotspot:not([disabled])', '.scene-caption .chip']}>
             {reveal.kind === 'clue' ? (
               <>
                 <p class="reveal-kicker">Indice trouvé · épinglé au tableau</p>
@@ -145,9 +146,8 @@ export function SceneView() {
                 <p>{reveal.line}</p>
               </div>
             )}
-            <button class="deco-btn is-primary" onClick={() => setReveal(null)} data-testid="fermer-revelation"><span>Continuer</span></button>
-          </div>
-        </div>
+            <button class="deco-btn is-primary" onClick={() => setReveal(null)} data-testid="fermer-revelation" data-autofocus><span>Continuer</span></button>
+        </Modal>
       )}
     </section>
   );

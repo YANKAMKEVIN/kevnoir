@@ -1,6 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { audio } from '../audio/audio';
 import { Toasts } from './components/Toasts';
+import { useRefocus } from './focus';
 import { ArchivesScreen } from './screens/ArchivesScreen';
 import { BriefingScreen } from './screens/BriefingScreen';
 import { GameShell } from './screens/GameShell';
@@ -13,6 +14,7 @@ export function App() {
   const screen = useStore((s) => s.screen);
   const settings = useStore((s) => s.save.settings);
   const outcome = useStore((s) => s.loadOutcome);
+  const root = useRefocus<HTMLDivElement>(screen);
 
   useEffect(() => { audio.configure(settings.sound, settings.volume); }, [settings.sound, settings.volume]);
   useEffect(() => {
@@ -25,7 +27,7 @@ export function App() {
   }, []);
 
   return (
-    <div class={`app screen-${screen}`} onPointerDown={() => audio.unlock()}>
+    <div class={`app screen-${screen}`} ref={root} tabIndex={-1} onPointerDown={() => audio.unlock()}>
       {screen === 'titre' && <TitleScreen />}
       {screen === 'briefing' && <BriefingScreen />}
       {screen === 'enquete' && <GameShell />}
