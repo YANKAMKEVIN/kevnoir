@@ -22,6 +22,7 @@
 .panel-title { font-family: var(--font-display); letter-spacing: 0.24em; text-transform: uppercase; color: var(--amber-300); font-size: 0.9rem; }
 .code-input { font-family: var(--font-type); font-size: 1.8rem; letter-spacing: 0.3em; text-align: center; padding: 12px; background: rgba(241, 229, 201, 0.92); color: var(--paper-ink); border: 0; border-radius: 3px; }
 .form-error { color: #ff9aa5; font-style: italic; }
+.panel-warn { color: var(--amber-300); font-style: italic; font-size: 0.95rem; text-align: center; max-width: 30ch; margin: 0 auto; }
 .title-foot { position: relative; z-index: 3; display: flex; gap: 18px; justify-content: flex-start; padding: 12px clamp(20px, 7vw, 96px) calc(14px + var(--safe-b)); font-size: 0.85rem; font-style: italic; color: var(--text-faint); }
 .title-foot span:last-child { margin-left: auto; }
 
