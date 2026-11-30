@@ -37,11 +37,39 @@ describe('sauvegarde versionnée', () => {
     expect(loadSave(kv).outcome).toBe('corrupt');
   });
 
-  it('refuse une sauvegarde d’une version future', () => {
+  it('une sauvegarde d’une version future n’est ni lue ni écrasée', () => {
     const kv = memoryStore();
     const data = defaultSave();
-    kv.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VERSION + 1, savedAt: '', checksum: hashString(JSON.stringify(data)).toString(36), data }));
-    expect(loadSave(kv).outcome).toBe('corrupt');
+    const text = JSON.stringify({ v: SAVE_VERSION + 1, savedAt: '', checksum: hashString(JSON.stringify(data)).toString(36), data });
+    kv.setItem(SAVE_KEY, text);
+    expect(loadSave(kv)).toEqual({ data: defaultSave(), outcome: 'future' });
+    // Ni mise de côté comme « corrompue », ni remplacée par une écriture de cette version.
+    expect(kv.getItem(CORRUPT_KEY)).toBeNull();
+    expect(writeSave(kv, { ...defaultSave(), tutorialDone: true })).toBe(false);
+    expect(kv.getItem(SAVE_KEY)).toBe(text);
+    expect(kv.getItem(BACKUP_KEY)).toBeNull();
+  });
+
+  it('migre v3 → v4 : « Animations réduites » cochée reste réduite, décochée suit l’appareil', () => {
+    const v3 = (reducedMotion: boolean) => ({
+      settings: { sound: true, volume: 0.5, reducedMotion, textScale: 1.15, relaxed: true },
+      stats: { played: 2, solved: 1, streak: 1, bestStreak: 1, bestScore: 900, history: [], daily: {} },
+      current: null, tutorialDone: true,
+    });
+    for (const [flag, motion] of [[true, 'reduites'], [false, 'auto']] as const) {
+      const kv = memoryStore();
+      const d = v3(flag);
+      kv.setItem(SAVE_KEY, JSON.stringify({ v: 3, savedAt: '', checksum: hashString(JSON.stringify(d)).toString(36), data: d }));
+      const { data, outcome } = loadSave(kv);
+      expect(outcome).toBe('migrated');
+      expect(data.settings).toEqual({ sound: true, volume: 0.5, motion, textScale: 1.15, relaxed: true });
+      expect(data.stats.bestScore).toBe(900);
+    }
+  });
+
+  it('assainit un réglage d’animations inconnu', () => {
+    expect(sanitize({ settings: { motion: 'turbo' } }).settings.motion).toBe('auto');
+    expect(sanitize({ settings: { motion: 'completes' } }).settings.motion).toBe('completes');
   });
 
   it('migre une sauvegarde v1 jusqu’à la version courante', () => {

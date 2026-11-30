@@ -167,3 +167,37 @@ test('dossier partagé : le code se rouvre au grade choisi ; une affaire en cour
   await page.locator('[data-difficulty="inspecteur"]').click();
   expect((await state(page)).cf.code).not.toBe(seedToCode(SEED));
 });
+
+test('Échap revient en arrière : sous-menus du titre, réglages, archives', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  const menu = page.getByRole('navigation', { name: 'Menu principal' });
+
+  await page.getByRole('button', { name: /Nouvelle affaire/ }).click();
+  await expect(page.getByRole('group', { name: 'Choisir la difficulté' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeVisible();
+
+  await page.getByRole('button', { name: /Rouvrir un dossier/ }).click();
+  await page.getByLabel('Code du dossier').fill('K7Q');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeVisible();
+
+  // Réglages : Échap annule d'abord la confirmation d'effacement, puis revient au titre.
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Confirmer' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Confirmer' })).toHaveCount(0);
+  await expect(page.locator('.paper-panel h2')).toHaveText('Réglages');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeVisible();
+
+  await page.getByRole('button', { name: 'Archives' }).click();
+  await expect(page.locator('.paper-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeVisible();
+  // Au menu, Échap ne fait rien (pas d'écran vide, pas d'erreur).
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeVisible();
+});

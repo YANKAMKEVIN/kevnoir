@@ -6,13 +6,15 @@ import { DIFFICULTY } from '../../engine/rules';
 import { todayKey } from '../../save/save';
 import { art, artSrcSet } from '../assets';
 import { Rain } from '../components/Rain';
-import { useRefocus } from '../focus';
+import { useEscape, useRefocus } from '../focus';
+import { useReducedMotion } from '../motion';
 import { store, useStore } from '../store';
 
 const DIFFS: Difficulty[] = ['inspecteur', 'commissaire', 'legende'];
 
 export function TitleScreen() {
   const save = useStore((s) => s.save);
+  const reduced = useReducedMotion();
   const [panel, setPanel] = useState<'menu' | 'nouvelle' | 'code'>('menu');
   const [daily, setDaily] = useState(false);
   const [code, setCode] = useState('');
@@ -29,13 +31,15 @@ export function TitleScreen() {
     store.startCase(codeSeed !== null ? { seed: codeSeed, difficulty } : { difficulty, daily });
   };
   const back = () => { setCodeSeed(null); setPanel('menu'); };
+  // Échap dans un sous-panneau (grade, code du dossier) : retour au menu, comme « ← Retour ».
+  useEscape(back, panel !== 'menu');
   const choose = (isDaily: boolean) => { setDaily(isDaily); setCodeSeed(null); setPanel('nouvelle'); };
 
   return (
     <div class="title-screen grain">
       <img class="title-art" src={art('titre')} srcSet={artSrcSet('titre')} sizes="100vw" alt="" />
       <div class="title-shade" />
-      <Rain density={1.2} reduced={save.settings.reducedMotion} />
+      <Rain density={1.2} reduced={reduced} />
       <div class="title-content" ref={content} tabIndex={-1}>
         <div class="logo">
           <span class="logo-kicker">Les nuits de Vellune</span>

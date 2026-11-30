@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Port configurable (PORT=5xxx) pour ne pas entrer en collision avec d'autres serveurs locaux.
-const PORT = Number(process.env.PORT ?? 4173);
+// Machine partagée : port tiré au hasard entre 5200 et 5999 (ou PORT=5xxx). Il est écrit dans l'environnement
+// pour que les processus de test, qui relisent cette configuration, visent le même serveur.
+process.env.PORT ??= String(5200 + Math.floor(Math.random() * 800));
+const PORT = Number(process.env.PORT);
 const BASE = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -34,7 +36,8 @@ export default defineConfig({
     timeout: 60_000,
   },
   projects: [
-    { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // Les cibles de 44 px ne concernent que le doigt : doigt.spec.ts ne tourne que sur le téléphone.
+    { name: 'ordinateur', testIgnore: /doigt\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
 });

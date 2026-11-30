@@ -5,15 +5,19 @@ import type { GameAction } from '../engine/game';
 import type { Rank } from '../engine/scoring';
 
 /** Version courante du schéma de sauvegarde. Toute évolution => nouvelle migration. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const SAVE_KEY = 'kevnoir.save';
 export const BACKUP_KEY = 'kevnoir.save.bak';
 export const CORRUPT_KEY = 'kevnoir.save.corrupt';
 
+/** Animations : selon l'appareil (préférence « réduire les animations » du système), réduites ou complètes. */
+export type MotionSetting = 'auto' | 'reduites' | 'completes';
+export const MOTION_SETTINGS: readonly MotionSetting[] = ['auto', 'reduites', 'completes'];
+
 export interface Settings {
   sound: boolean;
   volume: number;
-  reducedMotion: boolean;
+  motion: MotionSetting;
   textScale: number;
   relaxed: boolean;
 }
@@ -66,7 +70,7 @@ export interface KeyValueStore {
 
 export function defaultSave(): SaveData {
   return {
-    settings: { sound: true, volume: 0.7, reducedMotion: false, textScale: 1, relaxed: false },
+    settings: { sound: true, volume: 0.7, motion: 'auto', textScale: 1, relaxed: false },
     stats: { played: 0, solved: 0, streak: 0, bestStreak: 0, bestScore: 0, history: [], daily: {} },
     current: null,
     tutorialDone: false,
@@ -98,6 +102,12 @@ export const MIGRATIONS: Record<number, Migration> = {
       tutorialDone: Number(stats.played ?? 0) > 0,
     };
   },
+  // v3 -> v4 : « Animations réduites » (case à cocher) devient un choix à trois positions. Coché reste
+  // « réduites » ; décoché (la valeur par défaut, souvent jamais touchée) suit désormais l'appareil.
+  3: (d) => {
+    const { reducedMotion, ...settings } = (d.settings ?? {}) as Record<string, unknown>;
+    return { ...d, settings: { ...settings, motion: reducedMotion === true ? 'reduites' : 'auto' } };
+  },
 };
 
 export function migrate(version: number, data: Record<string, unknown>): Record<string, unknown> {
@@ -126,7 +136,7 @@ export function sanitize(raw: Record<string, unknown>): SaveData {
   const settings: Settings = {
     sound: bool(s.sound, def.settings.sound),
     volume: num(s.volume, def.settings.volume, 0, 1),
-    reducedMotion: bool(s.reducedMotion, def.settings.reducedMotion),
+    motion: MOTION_SETTINGS.includes(s.motion as MotionSetting) ? (s.motion as MotionSetting) : def.settings.motion,
     textScale: num(s.textScale, 1, 0.85, 1.4),
     relaxed: bool(s.relaxed, false),
   };
@@ -167,7 +177,19 @@ export function sanitize(raw: Record<string, unknown>): SaveData {
   return { settings, stats, current, tutorialDone: bool(raw.tutorialDone, false) };
 }
 
-export type LoadOutcome = 'ok' | 'migrated' | 'backup' | 'fresh' | 'corrupt';
+/** `future` : la sauvegarde vient d'une version plus récente du jeu (autre onglet, page pas encore mise à jour). */
+export type LoadOutcome = 'ok' | 'migrated' | 'backup' | 'fresh' | 'corrupt' | 'future';
+
+/** Texte d'une sauvegarde écrite par une version plus récente du jeu ? On ne doit ni la lire ni l'écraser. */
+export function isFutureSave(text: string | null): boolean {
+  if (!text) return false;
+  try {
+    const env = JSON.parse(text) as Partial<Envelope> | null;
+    return !!env && typeof env.v === 'number' && env.v > SAVE_VERSION;
+  } catch {
+    return false;
+  }
+}
 
 function decode(text: string | null): { data: SaveData; migrated: boolean } | null {
   if (!text) return null;
@@ -195,6 +217,8 @@ export function loadSave(store: KeyValueStore): { data: SaveData; outcome: LoadO
   } catch {
     return { data: defaultSave(), outcome: 'fresh' };
   }
+  // Version plus récente : on joue sur une partie neuve sans y toucher (writeSave refusera de l'écraser).
+  if (isFutureSave(primaryText)) return { data: defaultSave(), outcome: 'future' };
   const primary = decode(primaryText);
   if (primary) return { data: primary.data, outcome: primary.migrated ? 'migrated' : 'ok' };
   const backup = decode(safeGet(store, BACKUP_KEY));
@@ -206,6 +230,8 @@ export function loadSave(store: KeyValueStore): { data: SaveData; outcome: LoadO
 export function writeSave(store: KeyValueStore, data: SaveData): boolean {
   const text = encode(data);
   const previous = safeGet(store, SAVE_KEY);
+  // Jamais d'écrasement d'une sauvegarde plus récente : la progression faite dans la nouvelle version passe avant.
+  if (isFutureSave(previous)) return false;
   if (previous && decode(previous)) safeSet(store, BACKUP_KEY, previous);
   if (safeSet(store, SAVE_KEY, text)) return true;
   // Stockage plein : on sacrifie la copie de secours et l'archive corrompue, puis on réessaie.
