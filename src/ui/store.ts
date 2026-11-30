@@ -144,7 +144,7 @@ export class Store {
     const sc = computeScore(g);
     this.updateSave((s) => recordResult(s, {
       code: g.cf.code, difficulty: g.difficulty, score: sc.total, rank: sc.rank, solved: sc.solved,
-      date: todayKey(), daily: this.state.daily,
+      date: caseDay(s, this.state.daily, new Date()), daily: this.state.daily,
     }));
     this.flush();
     this.set({ screen: 'verdict', toasts: [] });
@@ -156,6 +156,18 @@ export class Store {
     this.set({ save: defaultSave(), game: null, screen: 'titre' });
     this.flush();
   }
+}
+
+/**
+ * Jour auquel rattacher une affaire terminée. L'affaire du jour appartient au jour où elle a été
+ * ouverte : terminée après minuit, elle marquait à tort l'affaire du lendemain comme « résolue
+ * aujourd'hui » (bouton désactivé sans l'avoir jouée).
+ */
+export function caseDay(save: SaveData, daily: boolean, now: Date): string {
+  const started = save.current?.startedAt ? new Date(save.current.startedAt) : null;
+  // Date absente des anciennes sauvegardes (remplacée par l'époque 0) : on garde le jour courant.
+  if (daily && started && started.getTime() > 0) return todayKey(started);
+  return todayKey(now);
 }
 
 export const store = new Store();

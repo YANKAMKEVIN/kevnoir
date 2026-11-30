@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { Store } from '../src/ui/store';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { caseDay, Store } from '../src/ui/store';
+import { defaultSave } from '../src/save/save';
 import { memoryStore, loadSave } from '../src/save/save';
 import { nextBotAction } from '../src/engine/bot';
 
@@ -68,5 +69,44 @@ describe('contrôleur : sauvegarde en échec', () => {
     st.flush();
     expect(st.get().toasts.filter((t) => t.title === 'Sauvegarde impossible')).toHaveLength(1);
     expect(st.get().game!.location).toBe(st.get().game!.cf.crimeScene);
+  });
+});
+
+describe('affaire du jour terminée après minuit', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  function playToVerdict(st: Store) {
+    let guard = 0;
+    while (st.get().screen !== 'verdict' && guard++ < 400) {
+      const a = nextBotAction(st.get().game!);
+      if (!a) break;
+      st.dispatch(a);
+    }
+  }
+
+  it('reste rattachée au jour où elle a été ouverte (le lendemain n’est pas marqué « résolu »)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 29, 23, 50));
+    const kv = memoryStore();
+    const st = new Store(kv);
+    st.startCase({ difficulty: 'inspecteur', daily: true });
+    vi.setSystemTime(new Date(2026, 10, 30, 0, 20));
+    playToVerdict(st);
+    const saved = loadSave(kv).data;
+    expect(saved.stats.history[0]?.solved).toBe(true);
+    expect(saved.stats.history[0]?.date).toBe('2026-11-29');
+    expect(Object.keys(saved.stats.daily)).toEqual(['2026-11-29']);
+  });
+
+  it('caseDay : affaire ordinaire = jour de fin ; date de départ absente ou illisible = jour de fin', () => {
+    const now = new Date(2026, 10, 30, 0, 20);
+    const base = defaultSave();
+    const cur = (startedAt: string) => ({ ...base, current: { seed: 1, difficulty: 'inspecteur' as const, relaxed: false, daily: true, log: [], startedAt } });
+    const yesterday = new Date(2026, 10, 29, 23, 50).toISOString();
+    expect(caseDay(cur(yesterday), true, now)).toBe('2026-11-29');
+    expect(caseDay(cur(yesterday), false, now)).toBe('2026-11-30');
+    expect(caseDay(cur(new Date(0).toISOString()), true, now)).toBe('2026-11-30');
+    expect(caseDay(cur('pas une date'), true, now)).toBe('2026-11-30');
+    expect(caseDay(base, true, now)).toBe('2026-11-30');
   });
 });
