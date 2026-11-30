@@ -23,6 +23,9 @@ p { margin: 0; }
 
 .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
   animation-duration: 0.001ms !important;
+  /* Sans délai non plus : sinon menus et cartes restaient invisibles le temps de leur retard d'entrée. */
+  animation-delay: 0s !important;
+  transition-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
 }
