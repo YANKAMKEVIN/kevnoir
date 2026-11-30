@@ -60,6 +60,7 @@ jobs:
           path: |
             captures
             playwright-report
+            test-results
 
   # Point de contrôle unique à exiger dans la protection de branche :
   # il n'est vert que si toutes les étapes précédentes le sont.
