@@ -6,6 +6,7 @@ import { clueById, heardStatements } from '../../engine/game';
 import { traitLabel } from '../../engine/deductions';
 import { COSTS } from '../../engine/rules';
 import { item, portrait } from '../assets';
+import { Modal } from '../components/Modal';
 import { store, useStore } from '../store';
 import { openSuspect } from './SuspectsView';
 
@@ -90,8 +91,8 @@ export function InterrogationView() {
       </div>
 
       {confronting && (
-        <div class="sheet-backdrop" onClick={() => setConfronting(null)}>
-          <div class="sheet" role="dialog" aria-modal="true" aria-label="Choisir un élément à opposer" onClick={(e) => e.stopPropagation()}>
+        <Modal onClose={() => setConfronting(null)} label="Choisir un élément à opposer" backdrop="sheet-backdrop" panel="sheet"
+          fallback={['.chip-confront:not([disabled])', '.interro-nav.next']}>
             <div class="sheet-grip" />
             <h3>Que lui opposez-vous ?</h3>
             <p class="sheet-sub">« {confronting.text} »</p>
@@ -104,8 +105,7 @@ export function InterrogationView() {
               ))}
             </div>
             <p class="sheet-foot">Une mauvaise confrontation coûte {COSTS.confront + COSTS.wrongConfrontPenalty} minutes.</p>
-          </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

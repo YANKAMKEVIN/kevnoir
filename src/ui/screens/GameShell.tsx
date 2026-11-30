@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { audio } from '../../audio/audio';
 import { Clock } from '../components/Clock';
+import { useRefocus } from '../focus';
 import { store, useStore, type Tab } from '../store';
 import { AccuseView } from './AccuseView';
 import { BoardView } from './BoardView';
@@ -21,9 +22,12 @@ const NAV: { tab: Tab; label: string; icon: ComponentChildren; match: Tab[] }[] 
 export function GameShell() {
   const game = useStore((s) => s.game);
   const tab = useStore((s) => s.tab);
+  const focus = useStore((s) => s.focusPerson);
+  const stage = useRefocus<HTMLElement>(`${tab}:${focus ?? ''}`);
   if (!game) return null;
   const { cf } = game;
-  const go = (t: Tab) => { audio.play('click'); store.tab(t); };
+  // Le dock reste en place : on emmène quand même le focus clavier vers le contenu du nouvel onglet.
+  const go = (t: Tab) => { audio.play('click'); store.tab(t); stage.current?.focus({ preventScroll: true }); };
 
   return (
     <div class={`shell tab-${tab}`}>
@@ -37,7 +41,7 @@ export function GameShell() {
         </div>
         <Clock startMinute={cf.startMinute} elapsed={game.minute} budget={cf.timeBudget} relaxed={game.relaxed} />
       </header>
-      <main class="stage">
+      <main class="stage" ref={stage} tabIndex={-1}>
         {tab === 'ville' && <CityView />}
         {tab === 'scene' && <SceneView />}
         {tab === 'suspects' && <SuspectsView />}

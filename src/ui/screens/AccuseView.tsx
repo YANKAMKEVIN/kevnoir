@@ -4,6 +4,7 @@ import type { MotiveId, PersonId, WeaponId } from '../../core/types';
 import { CAST } from '../../data/cast';
 import { MOTIVES, MOTIVE_IDS, WEAPONS, WEAPON_IDS, WOUND_LABEL } from '../../data/items';
 import { item, portrait } from '../assets';
+import { Modal } from '../components/Modal';
 import { store, useStore } from '../store';
 
 export function AccuseView() {
@@ -60,17 +61,15 @@ export function AccuseView() {
       </div>
 
       {confirm && ready && (
-        <div class="reveal" role="dialog" aria-modal="true" onClick={() => setConfirm(false)}>
-          <div class="reveal-inner confirm" onClick={(e) => e.stopPropagation()}>
+        <Modal onClose={() => setConfirm(false)} label="Confirmer l’accusation" panel="reveal-inner confirm" fallback={['[data-testid="accuser"]']}>
             <img class="confirm-face" src={portrait(culprit)} alt="" width="512" height="512" />
             <h3>Accuser {CAST[culprit].name} ?</h3>
             <p>C’est définitif. Si vous vous trompez, un innocent paiera pour ce crime.</p>
             <div class="reveal-actions">
-              <button class="link-btn" onClick={() => setConfirm(false)}>Réfléchir encore</button>
+              <button class="link-btn" onClick={() => setConfirm(false)} data-autofocus>Réfléchir encore</button>
               <button class="deco-btn is-danger" data-testid="confirmer-accusation" onClick={() => { audio.play('stamp'); store.dispatch({ t: 'accuse', accusation: { culprit, weapon, motive } }); }}><span>J’accuse</span></button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

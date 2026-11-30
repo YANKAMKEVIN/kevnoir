@@ -8,6 +8,7 @@ import { art, artSrcSet, portrait } from '../assets';
 import { ClueCard } from '../components/ClueCard';
 import { Rain } from '../components/Rain';
 import { Typewriter } from '../components/Typewriter';
+import { useRefocus } from '../focus';
 import { store, useStore } from '../store';
 
 const HOWTO = [
@@ -22,14 +23,17 @@ export function BriefingScreen() {
   const game = useStore((s) => s.game);
   const save = useStore((s) => s.save);
   const [line, setLine] = useState(0);
+  const instant = save.settings.reducedMotion;
+  const total = game?.cf.brief.length ?? 0;
+  // En animations réduites, tout le dossier s'affiche d'un seul rendu : pas de cascade ligne par ligne
+  // (qui faisait clignoter « Tout lire » et décaler la mise en page pendant plusieurs rendus).
+  const shown = instant ? total : line;
+  const allTyped = shown >= total;
+  // « Tout lire » disparaît au profit d'« Ouvrir l'enquête » : le focus clavier passe de l'un à l'autre.
+  const openBtn = useRefocus<HTMLButtonElement>(allTyped);
   if (!game) return null;
   const { cf } = game;
   const autopsy = clueById(cf, AUTOPSY_ID);
-  const instant = save.settings.reducedMotion;
-  // En animations réduites, tout le dossier s'affiche d'un seul rendu : pas de cascade ligne par ligne
-  // (qui faisait clignoter « Tout lire » et décaler la mise en page pendant plusieurs rendus).
-  const shown = instant ? cf.brief.length : line;
-  const allTyped = shown >= cf.brief.length;
 
   const begin = () => {
     audio.unlock();
@@ -72,7 +76,7 @@ export function BriefingScreen() {
             )}
             <div class="dossier-actions">
               {!allTyped && <button class="link-btn" onClick={() => setLine(cf.brief.length)}>Tout lire</button>}
-              {allTyped && <button class="deco-btn is-primary" onClick={begin} data-testid="commencer"><span>Ouvrir l’enquête</span></button>}
+              {allTyped && <button class="deco-btn is-primary" onClick={begin} data-testid="commencer" ref={openBtn}><span>Ouvrir l’enquête</span></button>}
             </div>
           </section>
         </div>

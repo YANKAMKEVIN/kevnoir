@@ -146,6 +146,8 @@
 .board-hud { display: flex; align-items: center; gap: 12px; padding: 10px clamp(12px, 3vw, 24px); background: rgba(7, 11, 20, 0.95); border-top: 1px solid var(--line-soft); font-size: 0.95rem; color: var(--text-dim); }
 .board-hud p { flex: 1; }
 .board-hud strong { color: var(--amber-300); font-weight: 600; }
+/* Au doigt, pas de clavier : la mention des flèches ne sert à rien. */
+@media (pointer: coarse) { .hint-kb { display: none; } }
 .board-zoom { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .board-zoom .chip { min-width: 44px; min-height: 44px; justify-content: center; }
 .board-zoom-level { font-family: var(--font-type); font-size: 0.78rem; font-variant-numeric: tabular-nums; }

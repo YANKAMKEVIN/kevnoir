@@ -7,6 +7,7 @@ import { personMarks, type LinkKind } from '../../engine/deductions';
 import { art, item, portrait } from '../assets';
 import { useBoardZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../boardZoom';
 import { ClueCard } from '../components/ClueCard';
+import { Modal } from '../components/Modal';
 import { store, useStore } from '../store';
 
 const VERDICT_TAG: Record<LinkKind, string> = {
@@ -15,6 +16,10 @@ const VERDICT_TAG: Record<LinkKind, string> = {
 };
 const GOOD: LinkKind[] = ['compatible', 'mobile', 'mensonge', 'arme'];
 const CLEAR: LinkKind[] = ['ecarte', 'alibi', 'leurre'];
+
+/** Pas d'un déplacement de carte aux flèches du clavier (fraction du tableau ; ×4 avec Maj). */
+const KEY_STEP = 0.02;
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 const MIN_W = 1180;
 const MIN_H = 820;
@@ -120,6 +125,18 @@ export function BoardView() {
     endDrag();
   };
 
+  // Clavier : Entrée/Espace = toucher la carte, flèches = la déplacer, Échap = lâcher le fil en cours.
+  const onKey = (e: KeyboardEvent, c: BoardCard) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapCard(c.id); return; }
+    if (e.key === 'Escape' && selected) { e.preventDefault(); setSelected(null); return; }
+    const dir = ARROWS[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const step = KEY_STEP * (e.shiftKey ? 4 : 1);
+    store.dispatch({ t: 'pin', card: c.id, x: c.x + dir[0] * step, y: c.y + dir[1] * step });
+  };
+
   // Calculé une fois par rendu (et non par carte) : le rendu se répète à chaque image pendant un glisser.
   const clearedSet = new Set(game.cf.suspects.filter((s) => personMarks(game, s.id).cleared).map((s) => s.id));
   const remaining = game.cf.suspects.length - clearedSet.size;
@@ -168,7 +185,7 @@ export function BoardView() {
                 style={{ left: `${c.x * size.w}px`, top: `${c.y * size.h}px`, '--tilt': `${tilt}deg` }}
                 onPointerDown={(e) => onDown(e as PointerEvent, c)} onPointerMove={(e) => onMove(e as PointerEvent)} onPointerUp={onUp} onPointerCancel={onCancel}
                 role="button" tabIndex={0} aria-label={info.title} data-card={c.id}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapCard(c.id); } }}>
+                onKeyDown={(e) => onKey(e as KeyboardEvent, c)}>
                 <span class="pushpin" aria-hidden="true" />
                 {info.img && <img src={info.img} alt="" draggable={false} />}
                 {info.kind === 'stmt' && <p class="note-text">« {info.sub.slice(0, 90)}{info.sub.length > 90 ? '…' : ''} »</p>}
@@ -186,7 +203,7 @@ export function BoardView() {
       <div class="board-hud">
         {selected
           ? <p><strong>Fil tendu depuis « {cardLabel(game, selected).title} ».</strong> Touchez une autre carte pour les relier.</p>
-          : <p>Touchez deux cartes pour tendre un fil. Faites-les glisser pour ranger le tableau, pincez pour zoomer. <span class="board-count">Suspects non écartés : {remaining}/4</span></p>}
+          : <p>Touchez deux cartes pour tendre un fil. Faites-les glisser<span class="hint-kb"> (ou flèches du clavier)</span> pour ranger le tableau, pincez pour zoomer. <span class="board-count">Suspects non écartés : {remaining}/4</span></p>}
         {selected && <button class="chip" onClick={() => setSelected(null)}>Annuler</button>}
         <div class="board-zoom" role="group" aria-label="Zoom du tableau (ou pincez à deux doigts)">
           <button class="chip" onClick={() => zoomAt(zoom / ZOOM_STEP)} disabled={zoom <= ZOOM_MIN} aria-label="Dézoomer">−</button>
@@ -196,28 +213,24 @@ export function BoardView() {
       </div>
 
       {detail && (
-        <div class="reveal" role="dialog" aria-modal="true" onClick={() => setDetail(null)}>
-          <div class="reveal-inner" onClick={(e) => e.stopPropagation()}>
+        <Modal onClose={() => setDetail(null)} label={`Détails : ${cardLabel(game, detail).title}`} fallback={['.pin-card']}>
             <CardDetail game={game} id={detail} />
             <div class="reveal-actions">
               <button class="link-btn" onClick={() => { store.dispatch({ t: 'unpin', card: detail }); setDetail(null); }}>Retirer du tableau</button>
-              <button class="deco-btn is-primary" onClick={() => setDetail(null)}><span>Fermer</span></button>
+              <button class="deco-btn is-primary" onClick={() => setDetail(null)} data-autofocus><span>Fermer</span></button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
 
       {threadMenu && (
-        <div class="reveal" role="dialog" aria-modal="true" onClick={() => setThreadMenu(null)}>
-          <div class="reveal-inner thread-menu" onClick={(e) => e.stopPropagation()}>
+        <Modal onClose={() => setThreadMenu(null)} label="Fil rouge" panel="reveal-inner thread-menu" fallback={['.thread-tag', '.pin-card']}>
             <p class="reveal-kicker">Fil : {cardLabel(game, threadMenu.a).title} ↔ {cardLabel(game, threadMenu.b).title}</p>
             <h3 class={`verdict-title v-${threadMenu.verdict}`}>{VERDICT_TAG[threadMenu.verdict]}</h3>
             <div class="reveal-actions">
               <button class="link-btn" onClick={() => { store.dispatch({ t: 'unlink', a: threadMenu.a, b: threadMenu.b }); audio.play('paper'); setThreadMenu(null); }}>Couper le fil</button>
-              <button class="deco-btn is-primary" onClick={() => setThreadMenu(null)}><span>Garder</span></button>
+              <button class="deco-btn is-primary" onClick={() => setThreadMenu(null)} data-autofocus><span>Garder</span></button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

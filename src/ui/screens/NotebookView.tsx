@@ -4,6 +4,8 @@ import type { Clue } from '../../core/types';
 import { CAST } from '../../data/cast';
 import { clueById, type CardId } from '../../engine/game';
 import { ClueCard } from '../components/ClueCard';
+import { Modal } from '../components/Modal';
+import { refocus } from '../focus';
 import { store, useStore } from '../store';
 
 export function NotebookView() {
@@ -16,6 +18,8 @@ export function NotebookView() {
     store.dispatch({ t: 'pin', card: id, x: 0.3 + Math.random() * 0.4, y: 0.3 + Math.random() * 0.4 });
     audio.play('pin');
     store.toast({ tone: 'info', title: 'Épinglé au tableau' });
+    // Le bouton « Épingler » disparaît : au clavier, le focus reprend au prochain bouton du carnet.
+    setTimeout(() => refocus(document.querySelector<HTMLElement>('.notebook [data-pin], main.stage')), 0);
   };
 
   return (
@@ -48,15 +52,13 @@ export function NotebookView() {
         </div>
       ))}
       {open && (
-        <div class="reveal" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
-          <div class="reveal-inner" onClick={(e) => e.stopPropagation()}>
+        <Modal onClose={() => setOpen(null)} label={`Pièce : ${open.title}`}>
             <ClueCard clue={open} />
             <div class="reveal-actions">
               {!onBoard(`clue:${open.id}`) && <button class="link-btn" onClick={() => { pin(`clue:${open.id}`); setOpen(null); }}>Épingler au tableau</button>}
-              <button class="deco-btn is-primary" onClick={() => setOpen(null)}><span>Fermer</span></button>
+              <button class="deco-btn is-primary" onClick={() => setOpen(null)} data-autofocus><span>Fermer</span></button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </section>
   );
