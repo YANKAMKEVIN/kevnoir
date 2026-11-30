@@ -1,11 +1,16 @@
 import { useState } from 'preact/hooks';
 import { audio } from '../../audio/audio';
 import { store, useStore } from '../store';
-import type { Settings } from '../../save/save';
+import type { MotionSetting, Settings } from '../../save/save';
+import { useEscape } from '../focus';
+import { useSystemReduced } from '../motion';
 
 export function SettingsScreen() {
   const settings = useStore((s) => s.save.settings);
   const [confirmReset, setConfirmReset] = useState(false);
+  const system = useSystemReduced();
+  // Échap : annule d'abord une confirmation d'effacement en suspens, sinon revient au titre.
+  useEscape(() => (confirmReset ? setConfirmReset(false) : store.go('titre')));
   const set = (patch: Partial<Settings>) => {
     audio.unlock();
     store.updateSave((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
@@ -26,8 +31,15 @@ export function SettingsScreen() {
           <input type="range" min={0} max={1} step={0.05} value={settings.volume} onInput={(e) => set({ volume: Number((e.target as HTMLInputElement).value) })} />
         </label>
         <label class="setting">
-          <span><strong>Animations réduites</strong><small>Moins de mouvement, pas de pluie animée</small></span>
-          <input type="checkbox" checked={settings.reducedMotion} onChange={(e) => set({ reducedMotion: (e.target as HTMLInputElement).checked })} />
+          <span>
+            <strong>Animations</strong>
+            <small>Réduites : moins de mouvement, pas de pluie animée{settings.motion === 'auto' ? ` (appareil : ${system ? 'réduites' : 'complètes'})` : ''}</small>
+          </span>
+          <select value={settings.motion} onChange={(e) => set({ motion: (e.target as HTMLSelectElement).value as MotionSetting })}>
+            <option value="auto">Selon l’appareil</option>
+            <option value="reduites">Réduites</option>
+            <option value="completes">Complètes</option>
+          </select>
         </label>
         <label class="setting">
           <span><strong>Taille du texte</strong></span>

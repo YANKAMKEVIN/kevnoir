@@ -6,6 +6,7 @@ import { COSTS } from '../../engine/rules';
 import { item, scene, sceneSrcSet } from '../assets';
 import { ClueCard } from '../components/ClueCard';
 import { Modal } from '../components/Modal';
+import { reducedMotionNow } from '../motion';
 import { store, useStore } from '../store';
 
 const EMPTY_LINES = [
@@ -62,7 +63,7 @@ export function SceneView() {
     const el = viewport.current;
     if (!el) return;
     audio.play('click');
-    el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: store.get().save.settings.reducedMotion ? 'auto' : 'smooth' });
+    el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: reducedMotionNow() ? 'auto' : 'smooth' });
   };
 
   if (!game) return null;
@@ -81,7 +82,7 @@ export function SceneView() {
     if (busy || blocked) return;
     audio.play('paper');
     setBusy(slot);
-    const reduced = store.get().save.settings.reducedMotion;
+    const reduced = reducedMotionNow();
     setTimeout(() => {
       const ev = store.dispatch({ t: 'search', slot });
       setBusy(null);

@@ -52,13 +52,14 @@ test('tous les écrans s’affichent sans erreur ni débordement', async ({ page
   await page.getByRole('button', { name: 'Réglages' }).click();
   await expect(page.locator('.paper-panel h2')).toHaveText('Réglages');
   await noHorizontalOverflow(page, 'réglages');
-  const reduced = page.locator('label.setting', { hasText: 'Animations réduites' }).locator('input');
-  await reduced.check();
+  const motion = page.locator('label.setting', { hasText: 'Animations' }).locator('select');
+  await expect(motion).toHaveValue('auto');
+  await motion.selectOption('reduites');
   await page.getByRole('button', { name: '← Retour' }).click();
   await page.evaluate(() => (window as unknown as { __KEVNOIR__: { store: { flush(): void } } }).__KEVNOIR__.store.flush());
   await page.reload();
   await page.getByRole('button', { name: 'Réglages' }).click();
-  await expect(page.locator('label.setting', { hasText: 'Animations réduites' }).locator('input')).toBeChecked();
+  await expect(page.locator('label.setting', { hasText: 'Animations' }).locator('select')).toHaveValue('reduites');
   await page.getByRole('button', { name: '← Retour' }).click();
 
   // Archives vides.

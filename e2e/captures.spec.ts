@@ -51,10 +51,10 @@ test.beforeEach(async ({ page, isMobile }) => {
   await page.clock.setFixedTime(NOW);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  // Réglage « Animations réduites » du jeu : pas de pluie ni de texte tapé lettre à lettre.
+  // Réglage « Animations : réduites » du jeu : pas de pluie ni de texte tapé lettre à lettre.
   await page.evaluate(() => {
     const k = (window as unknown as { __KEVNOIR__: Kev }).__KEVNOIR__;
-    k.store.updateSave(((s: { settings: object }) => ({ ...s, settings: { ...s.settings, reducedMotion: true } })) as never);
+    k.store.updateSave(((s: { settings: object }) => ({ ...s, settings: { ...s.settings, motion: 'reduites' } })) as never);
   });
   await page.addStyleTag({ content: '.toasts { visibility: hidden !important; }' });
   await expect(page.locator('.logo-word')).toHaveText('Kevnoir');

@@ -9,6 +9,7 @@ import { ClueCard } from '../components/ClueCard';
 import { Rain } from '../components/Rain';
 import { Typewriter } from '../components/Typewriter';
 import { useRefocus } from '../focus';
+import { useReducedMotion } from '../motion';
 import { store, useStore } from '../store';
 
 const HOWTO = [
@@ -23,7 +24,7 @@ export function BriefingScreen() {
   const game = useStore((s) => s.game);
   const save = useStore((s) => s.save);
   const [line, setLine] = useState(0);
-  const instant = save.settings.reducedMotion;
+  const instant = useReducedMotion();
   const total = game?.cf.brief.length ?? 0;
   // En animations réduites, tout le dossier s'affiche d'un seul rendu : pas de cascade ligne par ligne
   // (qui faisait clignoter « Tout lire » et décaler la mise en page pendant plusieurs rendus).
@@ -47,7 +48,7 @@ export function BriefingScreen() {
     <div class="briefing grain">
       <img class="briefing-bg" src={art('bureau')} srcSet={artSrcSet('bureau')} sizes="100vw" alt="" />
       <div class="briefing-shade" />
-      <Rain density={0.5} reduced={save.settings.reducedMotion} />
+      <Rain density={0.5} reduced={instant} />
       <div class="dossier" role="document">
         <div class="dossier-tab">Affaire {cf.code} · {DIFFICULTY[cf.difficulty].label}</div>
         <div class="dossier-inner">

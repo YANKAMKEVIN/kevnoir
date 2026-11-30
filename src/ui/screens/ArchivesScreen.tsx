@@ -1,8 +1,10 @@
 import { DIFFICULTY } from '../../engine/rules';
 import { RANK_TITLE } from '../../engine/scoring';
+import { useEscape } from '../focus';
 import { store, useStore } from '../store';
 
 export function ArchivesScreen() {
+  useEscape(() => store.go('titre'));
   const save = useStore((s) => s.save);
   const st = save.stats;
   const rate = st.played ? Math.round((st.solved / st.played) * 100) : 0;
