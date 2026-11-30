@@ -1,7 +1,7 @@
 {
   "name": "kevnoir",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Kevnoir — jeu d'enquête procédural dans la ville pluvieuse de Vellune.",
   "scripts": {

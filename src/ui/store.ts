@@ -67,7 +67,9 @@ export class Store {
       this.saveTimer = null;
       const ok = writeSave(this.kv, this.state.save);
       if (!ok && !this.saveFailing) {
-        this.toast({ tone: 'bad', title: 'Sauvegarde impossible', text: 'Le stockage du navigateur est plein ou bloqué. La partie continue, mais ne sera pas conservée.' });
+        this.toast(this.state.loadOutcome === 'future'
+          ? { tone: 'bad', title: 'Sauvegarde protégée', text: 'Une version plus récente du jeu a enregistré votre progression : rechargez la page pour la retrouver.' }
+          : { tone: 'bad', title: 'Sauvegarde impossible', text: 'Le stockage du navigateur est plein ou bloqué. La partie continue, mais ne sera pas conservée.' });
       }
       this.saveFailing = !ok;
     };

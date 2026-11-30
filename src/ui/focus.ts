@@ -1,5 +1,5 @@
 import type { RefObject } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 
 /**
  * Gestion du focus clavier : fenêtres modales (focus d'entrée, Tab piégé, Échap, retour du focus)
@@ -85,4 +85,24 @@ export function useDialog<T extends HTMLElement>(onClose: () => void, fallback: 
     };
   }, []);
   return ref;
+}
+
+/**
+ * Échap = retour, pour un écran ou un panneau (menu du titre, réglages, archives). Ignoré si une fenêtre
+ * l'a déjà traité (elle l'arrête avant), si la touche est maintenue (répétition) ou si `active` est faux.
+ */
+export function useEscape(onEscape: () => void, active = true): void {
+  const cb = useRef(onEscape);
+  cb.current = onEscape;
+  // Branché dès l'affichage (et non après la peinture) : un Échap pressé aussitôt l'écran apparu compte.
+  useLayoutEffect(() => {
+    if (!active) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.repeat || e.defaultPrevented) return;
+      e.preventDefault();
+      cb.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [active]);
 }
