@@ -247,3 +247,18 @@
 @media (max-width: 359px) {
   .dock-btn { font-size: 0.62rem; letter-spacing: 0.04em; }
 }
+
+/* ---------- Premier geste : main fantôme, cible éclairée, reste assombri ---------- */
+.guide-hand { position: absolute; z-index: 5; width: 58px; height: 58px; overflow: visible; pointer-events: none; filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65)); animation: tapote 1.3s ease-in-out infinite; }
+.guide-hand path { fill: #f6efe0; stroke: #1c160f; stroke-width: 2.5; stroke-linejoin: round; }
+@keyframes tapote { 0%, 100% { translate: 8px 12px; } 45%, 60% { translate: 0 0; scale: 0.94; } }
+.postcard.is-dim { filter: brightness(0.5) saturate(0.7); }
+.postcard.is-guide { box-shadow: var(--shadow-deep), 0 0 0 3px var(--amber-300), 0 0 34px var(--amber-glow); }
+.postcard .guide-hand { right: 18%; top: 38%; }
+.hotspot.is-dim { opacity: 0.4; }
+.hotspot.is-guide::after { border-color: rgba(255, 236, 190, 0.95); inset: 0; box-shadow: 0 0 22px rgba(255, 208, 138, 0.7); }
+.hotspot.is-guide .hotspot-label { opacity: 1; }
+.hotspot .guide-hand { left: 50%; top: 52%; margin-left: -26px; }
+/* Toucher la main elle-même fouille aussi : la zone de toucher du recoin guidé s'étend sous elle. */
+.hotspot.is-guide::before { content: ''; position: absolute; inset: -8px -18px -56px; }
+.hotspot.is-guide .hotspot-label { top: auto; bottom: calc(100% - 4px); }

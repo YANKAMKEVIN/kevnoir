@@ -52,9 +52,8 @@ test('enquête au clavier : menus, fouille, confrontation, tableau et accusation
   await tabTo(page, '[data-difficulty="commissaire"]');
   await page.keyboard.press('Enter');
   await expect(page.locator('.dossier')).toBeVisible();
-  await tabTo(page, '.dossier-actions button');
-  await page.keyboard.press('Enter');
-  await tabTo(page, '[data-testid="commencer"]');
+  // « Ouvrir l'enquête » est là dès l'ouverture du dossier et reçoit le focus : Entrée suffit.
+  await expectFocus(page, '[data-testid="commencer"]');
   await page.keyboard.press('Enter');
   await expect(page.locator('.postcards')).toBeVisible();
   // Le focus n'est pas retombé sur <body> : il est sur le contenu de l'enquête.

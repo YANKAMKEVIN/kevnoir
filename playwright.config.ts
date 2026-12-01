@@ -37,7 +37,7 @@ export default defineConfig({
   },
   projects: [
     // Les cibles de 44 px ne concernent que le doigt : doigt.spec.ts ne tourne que sur le téléphone.
-    { name: 'ordinateur', testIgnore: /doigt\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'ordinateur', testIgnore: /(doigt|grille)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
 });

@@ -39,7 +39,6 @@ export function BriefingScreen() {
   const begin = () => {
     audio.unlock();
     audio.play('stamp');
-    store.completeTutorial();
     store.go('enquete');
     store.tab('ville');
   };
@@ -77,7 +76,8 @@ export function BriefingScreen() {
             )}
             <div class="dossier-actions">
               {!allTyped && <button class="link-btn" onClick={() => setLine(cf.brief.length)}>Tout lire</button>}
-              {allTyped && <button class="deco-btn is-primary" onClick={begin} data-testid="commencer" ref={openBtn}><span>Ouvrir l’enquête</span></button>}
+              {/* Toujours sous le pouce : on peut ouvrir l'enquête sans attendre la fin de la frappe. */}
+              <button class="deco-btn is-primary" onClick={begin} data-testid="commencer" ref={openBtn}><span>Ouvrir l’enquête</span></button>
             </div>
           </section>
         </div>
