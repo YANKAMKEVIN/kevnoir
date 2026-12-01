@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { audio } from '../../audio/audio';
-import { codeToSeed, dailySeed, seedToCode } from '../../core/rng';
+import { codeToSeed, seedToCode } from '../../core/rng';
 import type { Difficulty } from '../../core/types';
 import { DIFFICULTY } from '../../engine/rules';
 import { todayKey } from '../../save/save';
@@ -23,6 +23,8 @@ export function TitleScreen() {
   const [codeSeed, setCodeSeed] = useState<number | null>(null);
   const content = useRefocus<HTMLDivElement>(panel);
   const doneToday = save.stats.daily[todayKey()] !== undefined;
+  /** Tout premier lancement : rien de joué, rien en cours. */
+  const first = save.stats.played === 0 && !save.current && !save.tutorialDone;
 
   const click = (fn: () => void) => () => { audio.unlock(); audio.play('click'); fn(); };
   const start = (difficulty: Difficulty) => {
@@ -50,24 +52,35 @@ export function TitleScreen() {
 
         {panel === 'menu' && (
           <nav class="title-menu" aria-label="Menu principal">
-            {save.current && (
-              <button class="deco-btn is-primary" onClick={click(() => store.resume())}>
+            {/* Un seul gros bouton, sous le pouce : reprendre, ou ouvrir une affaire (la toute première démarre sans détour). */}
+            {save.current ? (
+              <button class="deco-btn is-primary is-hero" onClick={click(() => store.resume())} data-testid="principal">
                 <span>Reprendre l’enquête</span><small>Affaire {seedToCode(save.current.seed)}</small>
               </button>
+            ) : first ? (
+              <button class="deco-btn is-primary is-hero" onClick={() => start('inspecteur')} data-testid="principal">
+                <span>Première enquête</span><small>Grade Inspecteur</small>
+              </button>
+            ) : (
+              <button class="deco-btn is-primary is-hero" onClick={click(() => choose(false))} data-testid="principal">
+                <span>Nouvelle affaire</span><small>Un crime inédit</small>
+              </button>
             )}
-            <button class="deco-btn" onClick={click(() => choose(true))} disabled={doneToday}>
-              <span>Affaire du jour</span><small>{doneToday ? 'Résolue aujourd’hui' : `N° ${seedToCode(dailySeed(new Date()))}`}</small>
-            </button>
-            <button class={`deco-btn ${save.current ? '' : 'is-primary'}`} onClick={click(() => choose(false))}>
-              <span>Nouvelle affaire</span><small>Un crime inédit</small>
-            </button>
-            <button class="deco-btn" onClick={click(() => setPanel('code'))}>
-              <span>Rouvrir un dossier</span><small>Par son code</small>
-            </button>
-            <div class="title-row">
-              <button class="link-btn" onClick={click(() => store.go('archives'))}>Archives</button>
-              <span aria-hidden="true">◆</span>
-              <button class="link-btn" onClick={click(() => store.go('reglages'))}>Réglages</button>
+            <div class="title-rest">
+              <div class="title-more">
+                {(save.current || first) && (
+                  <button class="deco-btn is-compact" onClick={click(() => choose(false))}><span>Nouvelle affaire</span></button>
+                )}
+                <button class="deco-btn is-compact" onClick={click(() => choose(true))} disabled={doneToday}>
+                  <span>Affaire du jour{doneToday ? ' ✓' : ''}</span>
+                </button>
+                <button class="deco-btn is-compact" onClick={click(() => setPanel('code'))}><span>Rouvrir un dossier</span></button>
+              </div>
+              <div class="title-row">
+                <button class="link-btn" onClick={click(() => store.go('archives'))}>Archives</button>
+                <span aria-hidden="true">◆</span>
+                <button class="link-btn" onClick={click(() => store.go('reglages'))}>Réglages</button>
+              </div>
             </div>
           </nav>
         )}

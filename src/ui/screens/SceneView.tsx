@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { audio } from '../../audio/audio';
 import type { Clue } from '../../core/types';
 import { PLACES } from '../../data/locations';
+import { guideStep, HAND_PATH } from '../../engine/guide';
 import { COSTS } from '../../engine/rules';
 import { item, scene, sceneSrcSet } from '../assets';
 import { ClueCard } from '../components/ClueCard';
@@ -21,6 +22,11 @@ type Reveal = { kind: 'clue'; clue: Clue } | { kind: 'empty'; label: string; lin
 
 export function SceneView() {
   const game = useStore((s) => s.game);
+  const tutorialDone = useStore((s) => s.save.tutorialDone);
+  const step = game ? guideStep(game, tutorialDone) : null;
+  const guided = step?.kind === 'recoin' ? step.slot : null;
+  const guidedRef = useRef(guided);
+  guidedRef.current = guided;
   const [busy, setBusy] = useState<string | null>(null);
   const [reveal, setReveal] = useState<Reveal>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -48,11 +54,19 @@ export function SceneView() {
     if (!el || !loc) return;
     // Cadre initial centré sur les zones à fouiller plutôt que sur le milieu de l'image.
     const slots = PLACES[loc].slots;
-    const mid = slots.reduce((a, s) => a + s.x, 0) / slots.length / 100;
-    el.scrollLeft = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, mid * el.scrollWidth - el.clientWidth / 2));
+    // Premier geste : le cadre s'ouvre sur le recoin que la main désigne.
+    const frame = () => {
+      const aim = slots.find((s) => s.id === guidedRef.current);
+      const mid = aim ? aim.x / 100 : slots.reduce((a, s) => a + s.x, 0) / slots.length / 100;
+      el.scrollLeft = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, mid * el.scrollWidth - el.clientWidth / 2));
+    };
+    frame();
     measure();
-    const ro = new ResizeObserver(() => measure());
+    // L'image de la scène arrive après le premier rendu et élargit le décor : tant que la main
+    // désigne un recoin, on le garde dans le cadre.
+    const ro = new ResizeObserver(() => { if (guidedRef.current) frame(); measure(); });
     ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc]);
@@ -87,6 +101,8 @@ export function SceneView() {
       const ev = store.dispatch({ t: 'search', slot });
       setBusy(null);
       if (!ev) return;
+      // Première fouille faite : le guidage a rempli son rôle, il ne reviendra plus.
+      if (!store.get().save.tutorialDone) store.completeTutorial();
       if (ev.kind === 'found') { audio.play('clue'); setReveal({ kind: 'clue', clue: ev.clue }); }
       else { audio.play('click'); setReveal({ kind: 'empty', label, line: EMPTY_LINES[(slot.length + game.searched.length) % EMPTY_LINES.length]! }); }
     }, reduced ? 0 : 650);
@@ -104,11 +120,12 @@ export function SceneView() {
             const done = game.searched.includes(key);
             const found = done ? game.cf.clues.find((c) => c.location === loc && c.slot === s.id) : undefined;
             return (
-              <button key={s.id} class={`hotspot ${done ? 'is-done' : ''} ${busy === s.id ? 'is-busy' : ''} ${found ? 'has-clue' : ''}`}
+              <button key={s.id} class={`hotspot ${done ? 'is-done' : ''} ${busy === s.id ? 'is-busy' : ''} ${found ? 'has-clue' : ''} ${guided === s.id ? 'is-guide' : guided ? 'is-dim' : ''}`}
                 style={{ left: `${s.x}%`, top: `${s.y}%` }} data-edge={s.x < 12 ? 'g' : s.x > 88 ? 'd' : undefined} onClick={() => !done && search(s.id, s.label)} disabled={done || blocked}
                 aria-label={done ? `${s.label} (fouillé)` : `Fouiller : ${s.label}`} data-slot={s.id}>
                 {found ? <img src={item(found.icon)} alt="" /> : <span class="hotspot-glint" />}
                 <span class="hotspot-label">{s.label}</span>
+                {guided === s.id && !busy && <svg class="guide-hand" data-testid="main-guide" viewBox="0 0 64 64" aria-hidden="true"><path d={HAND_PATH} /></svg>}
               </button>
             );
           })}
