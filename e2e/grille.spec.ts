@@ -79,9 +79,10 @@ test('grille : un gros bouton à l’accueil, deux écrans avant de jouer, premi
   // Scène : la main désigne un recoin qui cache un indice, dans le cadre ; un toucher sur elle le fouille.
   const spot = page.locator('.hotspot.is-guide');
   await expect(spot).toHaveCount(1);
+  // Le décor s'élargit quand son image arrive : le cadre suit le recoin guidé.
+  const w = page.viewportSize()!.width;
+  await expect.poll(async () => { const r = (await spot.boundingBox())!; return r.x >= 0 && r.x + r.width <= w; }).toBe(true);
   const sb = (await spot.boundingBox())!;
-  expect(sb.x).toBeGreaterThanOrEqual(0);
-  expect(sb.x + sb.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(Math.min(sb.width, sb.height)).toBeGreaterThanOrEqual(44);
   const h2 = (await page.getByTestId('main-guide').boundingBox())!;
   await page.touchscreen.tap(h2.x + h2.width / 2, h2.y + h2.height / 2);

@@ -25,6 +25,8 @@ export function SceneView() {
   const tutorialDone = useStore((s) => s.save.tutorialDone);
   const step = game ? guideStep(game, tutorialDone) : null;
   const guided = step?.kind === 'recoin' ? step.slot : null;
+  const guidedRef = useRef(guided);
+  guidedRef.current = guided;
   const [busy, setBusy] = useState<string | null>(null);
   const [reveal, setReveal] = useState<Reveal>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -53,12 +55,18 @@ export function SceneView() {
     // Cadre initial centré sur les zones à fouiller plutôt que sur le milieu de l'image.
     const slots = PLACES[loc].slots;
     // Premier geste : le cadre s'ouvre sur le recoin que la main désigne.
-    const aim = slots.find((s) => s.id === guided);
-    const mid = aim ? aim.x / 100 : slots.reduce((a, s) => a + s.x, 0) / slots.length / 100;
-    el.scrollLeft = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, mid * el.scrollWidth - el.clientWidth / 2));
+    const frame = () => {
+      const aim = slots.find((s) => s.id === guidedRef.current);
+      const mid = aim ? aim.x / 100 : slots.reduce((a, s) => a + s.x, 0) / slots.length / 100;
+      el.scrollLeft = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, mid * el.scrollWidth - el.clientWidth / 2));
+    };
+    frame();
     measure();
-    const ro = new ResizeObserver(() => measure());
+    // L'image de la scène arrive après le premier rendu et élargit le décor : tant que la main
+    // désigne un recoin, on le garde dans le cadre.
+    const ro = new ResizeObserver(() => { if (guidedRef.current) frame(); measure(); });
     ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc]);
