@@ -43,7 +43,7 @@ test('enquête au clavier : menus, fouille, confrontation, tableau et accusation
   await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
 
   // Rouvrir un dossier par son code, puis choisir le grade : le focus suit chaque panneau.
-  await tabTo(page, '.deco-btn', 'Rouvrir un dossier');
+  await tabTo(page, '.rubrique', 'Rouvrir un dossier');
   await page.keyboard.press('Enter');
   await tabTo(page, '.code-input');
   await page.keyboard.type(seedToCode(SEED));

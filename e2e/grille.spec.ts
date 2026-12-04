@@ -22,9 +22,9 @@ function contrast(css: string, bg: number[]): number {
   const [hi, lo] = [lum(c), lum(bg)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
-const NIGHT = [20, 32, 51]; // --ink-800 : le fond le plus clair sous un texte clair
-const PAPER = [230, 213, 174]; // --paper-2 : le papier le plus sombre
+const PAPER = [220, 213, 194]; // --paper-2 : le papier journal le plus sombre
 const KRAFT = [197, 154, 85]; // le dossier kraft
+const ONGLET = [180, 140, 76]; // --kraft-2 : les onglets de la chemise
 
 async function readable(page: Page, selectors: string[], bg: number[]) {
   for (const sel of selectors) {
@@ -40,7 +40,7 @@ test('grille : un gros bouton à l’accueil, deux écrans avant de jouer, premi
   await page.goto('/');
   const h = page.viewportSize()!.height;
 
-  // Accueil : un seul bouton doré, à 72-79 % de la hauteur, au moins 240 × 52.
+  // Accueil : la une du journal, avec un seul bandeau jaune, à 72-79 % de la hauteur, au moins 240 × 52.
   const hero = page.getByTestId('principal');
   await expect(hero).toHaveText(/Première enquête/);
   await expect(page.locator('.title-menu .is-primary')).toHaveCount(1);
@@ -50,7 +50,17 @@ test('grille : un gros bouton à l’accueil, deux écrans avant de jouer, premi
   expect((b.y + b.height / 2) / h).toBeLessThanOrEqual(0.79);
   expect(b.width).toBeGreaterThanOrEqual(240);
   expect(b.height).toBeGreaterThanOrEqual(52);
-  await readable(page, ['.logo-tag', '.title-more .deco-btn', '.title-row .link-btn', '.title-foot'], [7, 11, 20]);
+  await readable(page, ['.logo-tag', '.title-more .rubrique', '.title-more .rubrique small', '.title-row .link-btn', '.title-foot', '.folio', '.depeche-ligne'], PAPER);
+  // La une : manchette en Rozha One (police embarquée), date du jour, fil des dépêches qui défile au repos.
+  await expect(page.locator('.logo-word')).toHaveCSS('font-family', /Rozha One/);
+  expect(await page.evaluate(() => document.fonts.check('400 40px "Rozha One"'))).toBe(true);
+  await expect(page.locator('.folio')).toContainText(/N° \d{4}/);
+  await expect(page.locator('.folio')).toContainText(/Vellune, (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) /);
+  await expect(page.getByTestId('depeche').locator('.depeche-bande')).toHaveCSS('animation-name', 'defile');
+  // Rien ne déborde de la une.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const foot = (await page.locator('.title-foot').boundingBox())!;
+  expect(foot.y + foot.height).toBeLessThanOrEqual(h + 0.5);
 
   // Deux écrans avant de jouer : le titre, puis le dossier dont le bouton est à l'écran tout de suite.
   await hero.tap();
@@ -92,7 +102,12 @@ test('grille : un gros bouton à l’accueil, deux écrans avant de jouer, premi
   await expect(page.getByTestId('main-guide')).toHaveCount(0);
   await expect(page.locator('.hotspot.is-dim')).toHaveCount(0);
   expect((await kev(page)).save.tutorialDone).toBe(true);
-  await readable(page, ['.scene-caption h2', '.scene-caption p', '.dock-btn:not(.is-active):not(.is-accuse)'], NIGHT);
+  await readable(page, ['.scene-caption h2', '.hud-kicker', '.hud-title strong', '.clock-text strong'], PAPER);
+  await readable(page, ['.dock-btn:not(.is-active):not(.is-accuse)'], ONGLET);
+  // Bandeau de l'enquête : le filet rouge du bouclage a commencé à gagner (une fouille a coûté du temps).
+  const t = Number(await page.getByTestId('bouclage').evaluate((e) => (e as HTMLElement).style.getPropertyValue('--t')));
+  expect(t).toBeGreaterThan(0);
+  expect(t).toBeLessThan(1);
   expect(errors).toEqual([]);
 });
 

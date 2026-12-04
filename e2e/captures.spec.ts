@@ -9,7 +9,7 @@ import type { GameAction, GameState } from '../src/engine/game';
  *   npm run build && npx playwright test captures --update-snapshots
  * puis relecture des images modifiées avant de les committer.
  *
- * Stabilisation : polices embarquées (Fontsource), Chromium lancé avec --font-render-hinting=none,
+ * Stabilisation : polices embarquées (Fontsource et src/fonts), Chromium lancé avec --font-render-hinting=none,
  * date figée (l'affaire du jour en dépend), animations réduites dans le jeu ET coupées par Playwright,
  * pluie (canvas) et bulles d'information masquées, souris hors de la page, attente des polices,
  * des images visibles et de deux images d'affichage.
