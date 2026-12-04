@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { audio } from '../../audio/audio';
 import { Clock } from '../components/Clock';
 import { useRefocus } from '../focus';
+import { bouclage } from '../presse/edition';
 import { store, useStore, type Tab } from '../store';
 import { AccuseView } from './AccuseView';
 import { BoardView } from './BoardView';
@@ -40,6 +41,7 @@ export function GameShell() {
           <strong>{cf.title}</strong>
         </div>
         <Clock startMinute={cf.startMinute} elapsed={game.minute} budget={cf.timeBudget} relaxed={game.relaxed} />
+        <i class="hud-filet" style={{ '--t': bouclage(game.minute, cf.timeBudget, game.relaxed) }} aria-hidden="true" data-testid="bouclage" />
       </header>
       <main class="stage" ref={stage} tabIndex={-1}>
         {tab === 'ville' && <CityView />}

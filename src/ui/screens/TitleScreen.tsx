@@ -8,6 +8,9 @@ import { art, artSrcSet } from '../assets';
 import { Rain } from '../components/Rain';
 import { useEscape, useRefocus } from '../focus';
 import { useReducedMotion } from '../motion';
+import { Depeche } from '../presse/Depeche';
+import { depechesDuJour } from '../presse/edition';
+import { Manchette } from '../presse/Manchette';
 import { store, useStore } from '../store';
 
 const DIFFS: Difficulty[] = ['inspecteur', 'commissaire', 'legende'];
@@ -37,48 +40,54 @@ export function TitleScreen() {
   useEscape(back, panel !== 'menu');
   const choose = (isDaily: boolean) => { setDaily(isDaily); setCodeSeed(null); setPanel('nouvelle'); };
 
+  const today = new Date();
+
   return (
-    <div class="title-screen grain">
-      <img class="title-art" src={art('titre')} srcSet={artSrcSet('titre')} sizes="100vw" alt="" />
-      <div class="title-shade" />
-      <Rain density={1.2} reduced={reduced} />
+    <div class={`title-screen une grain ${panel === 'menu' ? '' : 'is-panel'}`}>
+      <Manchette date={today} played={save.stats.played} />
+      <Depeche lines={depechesDuJour(today)} />
       <div class="title-content" ref={content} tabIndex={-1}>
-        <div class="logo">
-          <span class="logo-kicker">Les nuits de Vellune</span>
-          <h1 class="logo-word">Kevnoir</h1>
-          <span class="logo-rule" aria-hidden="true"><i /><b /><i /></span>
-          <p class="logo-tag">Chaque nuit, un nouveau crime. Une seule vérité.</p>
+        <figure class="une-photo">
+          <img class="title-art" src={art('titre')} srcSet={artSrcSet('titre')} sizes="(max-width: 760px) 100vw, 60vw" alt="" />
+          <Rain density={1.2} reduced={reduced} />
+          <figcaption>Vellune, cette nuit. La pluie n’a rien vu, comme d’habitude.</figcaption>
+        </figure>
+        <div class="une-titre">
+          <p class="une-surtitre">Faits divers</p>
+          <h2 class="une-manchette">Chaque nuit, un nouveau crime</h2>
+          <p class="logo-tag">Une seule vérité, et l’aube pour seule limite.</p>
         </div>
 
         {panel === 'menu' && (
           <nav class="title-menu" aria-label="Menu principal">
-            {/* Un seul gros bouton, sous le pouce : reprendre, ou ouvrir une affaire (la toute première démarre sans détour). */}
+            {/* Un seul gros bandeau jaune, sous le pouce : rouvrir le dossier en cours, ou en ouvrir un (le tout premier démarre sans détour). */}
             {save.current ? (
               <button class="deco-btn is-primary is-hero" onClick={click(() => store.resume())} data-testid="principal">
-                <span>Reprendre l’enquête</span><small>Affaire {seedToCode(save.current.seed)}</small>
+                <span>Rouvrir le dossier</span><small>Reprendre l’enquête · affaire {seedToCode(save.current.seed)}</small>
               </button>
             ) : first ? (
               <button class="deco-btn is-primary is-hero" onClick={() => start('inspecteur')} data-testid="principal">
-                <span>Première enquête</span><small>Grade Inspecteur</small>
+                <span>Ouvrir le dossier</span><small>Première enquête · grade Inspecteur</small>
               </button>
             ) : (
               <button class="deco-btn is-primary is-hero" onClick={click(() => choose(false))} data-testid="principal">
-                <span>Nouvelle affaire</span><small>Un crime inédit</small>
+                <span>Ouvrir un dossier</span><small>Nouvelle affaire · un crime inédit</small>
               </button>
             )}
             <div class="title-rest">
+              {/* Sommaire de la une : chaque entrée renvoie à sa rubrique. */}
               <div class="title-more">
                 {(save.current || first) && (
-                  <button class="deco-btn is-compact" onClick={click(() => choose(false))}><span>Nouvelle affaire</span></button>
+                  <button class="rubrique" onClick={click(() => choose(false))}><small>Un crime inédit</small><span>Nouvelle affaire</span></button>
                 )}
-                <button class="deco-btn is-compact" onClick={click(() => choose(true))} disabled={doneToday}>
-                  <span>Affaire du jour{doneToday ? ' ✓' : ''}</span>
+                <button class="rubrique" onClick={click(() => choose(true))} disabled={doneToday}>
+                  <small>Le feuilleton</small><span>Affaire du jour{doneToday ? ' ✓' : ''}</span>
                 </button>
-                <button class="deco-btn is-compact" onClick={click(() => setPanel('code'))}><span>Rouvrir un dossier</span></button>
+                <button class="rubrique" onClick={click(() => setPanel('code'))}><small>Par son code</small><span>Rouvrir un dossier</span></button>
               </div>
               <div class="title-row">
                 <button class="link-btn" onClick={click(() => store.go('archives'))}>Archives</button>
-                <span aria-hidden="true">◆</span>
+                <span aria-hidden="true">·</span>
                 <button class="link-btn" onClick={click(() => store.go('reglages'))}>Réglages</button>
               </div>
             </div>
