@@ -8,7 +8,7 @@
  * Lancer : npm run mobile:test -- [chemin/vers/app.apk]
  * (APK de debug par défaut : il autorise l'inspection de la WebView par adb)
  */
-import { back, check, diag, finish, homeAndBack, inForeground, launch, measureFps, MIN_FPS, rotate, sh, shot, sleep, tapOn, until, VERSION } from './android-kit.mjs';
+import { back, check, diag, finish, homeAndBack, inForeground, launch, measureFps, MIN_FPS, present, rotate, sh, shot, sleep, tapOn, until, VERSION } from './android-kit.mjs';
 
 const APK = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
 
@@ -21,10 +21,10 @@ const onglet = (o) => { const s = window.__KEVNOIR__?.store.get(); return s?.scr
 /** Toucher, puis attente du résultat ; sur l'émulateur lent un toucher se perd parfois : on réessaie. */
 async function toucherVers(page, sel, libelle, fn, arg = null) {
   for (let essai = 1; essai <= 3; essai++) {
-    const la = await page.evaluate((s) => (s.startsWith('text=') ? [...document.querySelectorAll('button')].some((b) => b.offsetParent && b.textContent.trim().startsWith(s.slice(5))) : !!document.querySelector(s)), sel);
+    const la = await present(page, sel);
     if (la) await tapOn(page, sel);
     if (await page.waitForFunction(fn, arg, { timeout: 8000 }).then(() => true, () => false)) return check(true, libelle);
-    console.log(`      essai ${essai} : ${libelle} pas encore là`);
+    console.log(`      essai ${essai} : ${libelle} pas encore là${la ? '' : ` (${sel} introuvable dans la page)`}`);
   }
   await diag(libelle);
   return check(false, libelle);
@@ -68,8 +68,8 @@ try {
   await shot('2-briefing');
   await retourVers(page, 'retour sur le briefing : titre', menuTitre);
 
-  // « Reprendre l'enquête » au doigt : la ville.
-  await toucherVers(page, 'text=Reprendre', "« Reprendre l'enquête » au toucher : la ville", onglet, 'ville');
+  // « Rouvrir le dossier » (reprendre l'enquête) au doigt : la ville.
+  await toucherVers(page, 'text=Rouvrir le dossier', '« Rouvrir le dossier » au toucher : la ville', onglet, 'ville');
   await sleep(800);
   await shot('3-ville');
   const fps = await measureFps(page);
@@ -99,7 +99,7 @@ try {
 
   // Retour depuis la scène : le titre (l'affaire reste à reprendre).
   await retourVers(page, "retour depuis la scène : titre (l'appli ne se ferme pas)", menuTitre);
-  check(await page.evaluate(() => [...document.querySelectorAll('.title-menu button')].some((b) => b.textContent.includes('Reprendre'))), '« Reprendre l’enquête » proposé sur le titre');
+  check(await page.evaluate(() => [...document.querySelectorAll('.title-menu button')].some((b) => b.textContent.includes('Rouvrir le dossier') && b.textContent.includes('Reprendre'))), '« Rouvrir le dossier » (reprendre l’enquête) proposé sur le titre');
 
   // Téléphone tourné à l'horizontale : l'appli suit, le menu du titre reste à l'écran.
   await rotate(page, 1);
