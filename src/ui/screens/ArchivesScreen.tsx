@@ -10,7 +10,10 @@ export function ArchivesScreen() {
   const rate = st.played ? Math.round((st.solved / st.played) * 100) : 0;
   return (
     <div class="paper-screen grain">
-      <div class="paper-panel">
+      <div class="chemise">
+      <p class="chemise-onglet" aria-hidden="true">Affaires classées · archives</p>
+      <div class="chemise-fond">
+      <div class="paper-panel agrafe">
         <header class="paper-head">
           <h2>Archives</h2>
           <button class="link-btn" onClick={() => store.go('titre')}>← Retour</button>
@@ -38,6 +41,8 @@ export function ArchivesScreen() {
               </tbody>
             </table>
           )}
+      </div>
+      </div>
       </div>
     </div>
   );

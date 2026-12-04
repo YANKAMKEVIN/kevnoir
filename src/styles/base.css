@@ -66,6 +66,6 @@ p { margin: 0; }
 
 /* Appli Android et iOS : pas de flous ni de mélanges plein écran (coûteux sur les téléphones modestes). */
 .natif .grain::after { mix-blend-mode: normal; opacity: 0.035; }
-.natif .reveal { backdrop-filter: none; background: rgba(4, 7, 12, 0.88); }
+.natif .reveal { backdrop-filter: none; background: rgba(5, 5, 5, 0.88); }
 .natif .toast { backdrop-filter: none; }
 .natif .chip { backdrop-filter: none; }

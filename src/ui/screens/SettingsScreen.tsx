@@ -17,7 +17,10 @@ export function SettingsScreen() {
   };
   return (
     <div class="paper-screen grain">
-      <div class="paper-panel">
+      <div class="chemise">
+      <p class="chemise-onglet" aria-hidden="true">Service des enquêtes · réglages</p>
+      <div class="chemise-fond">
+      <div class="paper-panel agrafe">
         <header class="paper-head">
           <h2>Réglages</h2>
           <button class="link-btn" onClick={() => store.go('titre')}>← Retour</button>
@@ -60,6 +63,8 @@ export function SettingsScreen() {
             ? <button class="deco-btn is-danger" onClick={() => { store.resetAll(); setConfirmReset(false); }}><span>Confirmer</span></button>
             : <button class="link-btn" onClick={() => setConfirmReset(true)}>Effacer</button>}
         </div>
+      </div>
+      </div>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 Jeu d'enquête procédural, jouable au doigt sur téléphone comme à la souris.
 Chaque nuit, un nouveau crime : une victime, quatre suspects, une arme, un mobile, et l'aube comme seule limite.
 
-**Premier lancement** : un seul gros bouton, « Première enquête », ouvre une affaire au grade Inspecteur. Le dossier tient sur un écran, puis une main désigne la scène du crime et le premier recoin à fouiller.
+**Premier lancement** : l'accueil est la une de *La Gazette de Vellune* ; un seul gros bandeau jaune, « Ouvrir le dossier » (première enquête), ouvre une affaire au grade Inspecteur. Le dossier tient sur un écran, puis une main désigne la scène du crime et le premier recoin à fouiller.
 
 **Boucle de jeu**
 
@@ -36,11 +36,28 @@ l'ordinateur, même s'il change pendant la partie), ou « Réduites » / « Comp
 | Génération | Graine → affaire déterministe. Chaque affaire est **vérifiée soluble par deux chemins indépendants** (traits physiques seuls, alibis seuls) avant d'être servie |
 | État | Réducteur pur + journal d'actions : la partie se reconstruit à l'identique depuis la graine et le journal |
 | Sauvegarde | Enveloppe versionnée (v4) + somme de contrôle + migrations v1→v4 + copie de secours + assainissement des champs ; une sauvegarde d'une version plus récente du jeu n'est jamais écrasée |
-| Tests | Vitest : 148 tests — éloges et premier geste guidé (200 affaires), palette (contrastes, simulation de daltonisme), générateur sur 750 affaires, **tests de propriété** sur 300 graines × 3 grades (solution unique, chaque mensonge confrontable, nuit suffisante avec ≥ 1 h de marge), **fuzz** du moteur (150 parties jouées au hasard, rejouables à l'identique), solveur, règles, déductions, score, sauvegarde (quota plein, JSON corrompu, stockage absent), store, pluie (DPR, pause onglet caché), garde-fou « aucun fichier > 400 lignes », calculs du zoom du tableau, fenêtres accessibles (focus, Tab, Échap), affaire du jour finie après minuit, animations selon l'appareil |
+| Tests | Vitest : 161 tests — identité « une de journal » (date et numéro d'édition, fil des dépêches, filet du bouclage, palette de la planche, police embarquée, composants communs retirés), éloges et premier geste guidé (200 affaires), palette (contrastes, simulation de daltonisme), générateur sur 750 affaires, **tests de propriété** sur 300 graines × 3 grades (solution unique, chaque mensonge confrontable, nuit suffisante avec ≥ 1 h de marge), **fuzz** du moteur (150 parties jouées au hasard, rejouables à l'identique), solveur, règles, déductions, score, sauvegarde (quota plein, JSON corrompu, stockage absent), store, pluie (DPR, pause onglet caché), garde-fou « aucun fichier > 400 lignes », calculs du zoom du tableau, fenêtres accessibles (focus, Tab, Échap), affaire du jour finie après minuit, animations selon l'appareil |
 | Bot | Enquêteur automatique qui **ne lit jamais la solution** : 1 200 affaires résolues à 100 % ; équilibrage vérifié (≥ 97 % avant l'aube en Commissaire) |
 | Parcours | Playwright (ordinateur + Pixel 7) : enquête complète jouée **à travers l'interface** jusqu'à la Gazette, reprise après rechargement, tous les écrans sans débordement horizontal, tableau de liège relié et glissé **au doigt**, **pincé pour zoomer à deux doigts** (vrais événements tactiles), Ctrl + molette et boutons de zoom, sauvegarde corrompue, **enquête entière au clavier**, dossier partagé rouvert au bon grade, Échap = retour, **cibles de 44 px au doigt sur chaque écran**, animations qui suivent le système, sauvegarde plus récente protégée, **24 captures de référence comparées**, **grille du top 10 mobile** (`e2e/grille.spec.ts` : un seul gros bouton à 75 % de la hauteur, deux écrans avant de jouer, main fantôme sur la scène du crime puis sur un recoin qui cache un indice, premier indice en moins de 10 s, contrastes ≥ 4,5:1, une de la Gazette en file) |
 | CI | GitHub Actions : types → tests → build → budget de poids (JS < 60 Ko gzip) → bot Playwright → job « CI complète » à rendre obligatoire ; publication GitHub Pages |
 | Perf mobile | 35 Ko de JS gzip, images WebP en deux tailles (`srcset`), pluie en canvas suspendue hors écran, son 100 % procédural (aucun fichier audio), PWA hors ligne |
+
+## Identité visuelle : une de journal et dossier de police
+
+Le menu est un objet du monde du jeu. Cinq choix, propres à Kevnoir :
+
+| Choix | Ici |
+|---|---|
+| Matière | Papier journal tramé (la une, le bandeau de l'enquête, les légendes) et chemise cartonnée kraft (onglets, étiquettes, feuilles agrafées) |
+| Lettrage | Rozha One (embarquée : `src/fonts/`, licence OFL), Courier Prime pour ce qui est tapé à la machine |
+| Bouton | Bandeau jaune de une (action principale), étiquette de pièce à conviction à œillet (actions secondaires), tampon rouge (accusation) |
+| Verbe | « Ouvrir le dossier » |
+| Mouvement | Le fil des dépêches « Dernière minute » défile sous la manchette (immobile en animations réduites) |
+
+Palette : encre `#111111`, jaune de une `#F2C230`, rouge tampon `#A51C1C`, papier journal `#E8E2D2` (`src/styles/tokens.css`).
+L'habillage vit dans `src/styles/presse.css` et `src/ui/presse/` (manchette, dépêches, date et numéro d'édition).
+En enquête : bandeau de tête imprimé dont le double filet se remplit de rouge à mesure que l'aube approche, onglets de
+chemise en guise de navigation, recoins à fouiller marqués par des cavaliers jaunes numérotés.
 
 ## Captures de référence
 

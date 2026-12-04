@@ -68,13 +68,24 @@ export async function back() {
   await sh('input keyevent KEYCODE_BACK');
 }
 
+/** Recherche d'un élément dans la page (source envoyée à la WebView). « text=Jouer » : le bouton
+ * (ou lien) visible dont le libellé commence par « Jouer » ; le libellé est le texte entier du
+ * bouton ou l'une de ses lignes (un bouton à deux lignes, « Un crime inédit » au-dessus de
+ * « Nouvelle affaire », se trouve par l'une comme par l'autre). Sinon, un sélecteur CSS. */
+const FIND = ((s) => {
+  if (!s.startsWith('text=')) return document.querySelector(s);
+  const t = s.slice(5);
+  return [...document.querySelectorAll('button, a, [role=button]')].find((e) => e.offsetParent && [e, ...e.children].some((l) => l.textContent.trim().startsWith(t)));
+}).toString();
+
+/** L'élément est-il dans la page (et visible, pour « text=… ») ? */
+export const present = (page, sel) => page.evaluate(([f, s]) => !!new Function(`return ${f}`)()(s), [FIND, sel]);
+
 /** Toucher réel au centre d'un élément (amené à l'écran d'abord). `holdMs` : doigt maintenu.
  * Sans attendre la fin si `background` (pour lire l'état du jeu pendant l'appui). */
 export async function tapOn(page, sel, { holdMs = 0, background = false, fx = 0.5, fy = 0.5 } = {}) {
   await front();
-  // « text=Jouer » : le bouton (ou lien) visible dont le texte commence par « Jouer »
-  const find = (s) => (s.startsWith('text=') ? [...document.querySelectorAll('button, a, [role=button]')].find((e) => e.offsetParent && e.textContent.trim().startsWith(s.slice(5))) : document.querySelector(s));
-  await page.evaluate(([f, s]) => new Function(`return ${f}`)()(s)?.scrollIntoView({ block: 'center', inline: 'center' }), [find.toString(), sel]);
+  await page.evaluate(([f, s]) => new Function(`return ${f}`)()(s)?.scrollIntoView({ block: 'center', inline: 'center' }), [FIND, sel]);
   await sleep(400);
   const r = await page.evaluate(
     ([f, s, fx, fy]) => {
@@ -86,11 +97,11 @@ export async function tapOn(page, sel, { holdMs = 0, background = false, fx = 0.
       const hit = document.elementFromPoint(x, y);
       return { x, y, ok: !!hit && (hit === el || el.contains(hit)), hit: hit ? `${hit.tagName}.${hit.className}` : 'rien' };
     },
-    [find.toString(), sel, fx, fy],
+    [FIND, sel, fx, fy],
   );
   if (!r) return check(false, `élément ${sel} absent`);
   const p = await screenPoint(page, r.x, r.y);
-  console.log(`      toucher ${sel} à ${p.x},${p.y} px (sous le doigt : ${r.hit})`);
+  console.log(`      toucher ${sel} à ${p.x},${p.y} px (sous le doigt : ${r.hit}${r.ok ? '' : ', qui recouvre la cible'})`);
   const cmd = holdMs ? `input swipe ${p.x} ${p.y} ${p.x} ${p.y} ${holdMs}` : `input tap ${p.x} ${p.y}`;
   if (background) void sh(cmd);
   else await sh(cmd);

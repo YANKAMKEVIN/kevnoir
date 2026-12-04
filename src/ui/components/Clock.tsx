@@ -2,7 +2,7 @@ import { formatMinute } from '../../core/text';
 
 interface Props { startMinute: number; elapsed: number; budget: number; relaxed: boolean }
 
-/** Horloge art déco : heure de la nuit et arc jusqu'à l'aube. */
+/** Horloge imprimée du bandeau : heure de la nuit et arc jusqu'à l'aube. */
 export function Clock({ startMinute, elapsed, budget, relaxed }: Props) {
   const now = startMinute + elapsed;
   const h = (now / 60) % 12;
