@@ -1,4 +1,4 @@
-import '@fontsource/limelight/400.css';
+import './styles/fonts.css';
 import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
@@ -6,6 +6,7 @@ import '@fontsource/courier-prime/400.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/presse.css';
 import './styles/screens.css';
 import './styles/game.css';
 import { render } from 'preact';

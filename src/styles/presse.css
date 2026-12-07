@@ -1,0 +1,131 @@
+/*
+ * Habillage « une de journal et dossier de police ».
+ * La une (écran titre) : manchette, filets, fil des dépêches, photo de presse, bandeau jaune, sommaire.
+ * L'enquête : bandeau de tête imprimé (heure, filet rouge du bouclage) et onglets de chemise cartonnée.
+ */
+
+/* ---------- La une ---------- */
+.title-screen { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; padding: calc(8px + var(--safe-t)) clamp(14px, 4vw, 56px) 0; color: var(--paper-ink); background: linear-gradient(180deg, #ece6d7, var(--paper) 30%, var(--paper-2)); }
+.manchette { flex: none; display: flex; flex-direction: column; animation: fadeIn 0.6s both; }
+.folio { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0 3px; border-top: 1px solid var(--ink-900); border-bottom: 1px solid var(--ink-900); font-family: var(--font-type); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.folio-date { overflow: hidden; text-overflow: ellipsis; }
+.logo-word { margin: 2px 0 -2px; font-size: clamp(2.6rem, min(20.4vw, 15vh), 9rem); line-height: 1; letter-spacing: 0; white-space: nowrap; text-transform: uppercase; text-align: center; color: var(--ink-900); }
+.logo-kicker { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-top: 1px solid var(--ink-900); border-bottom: 4px double var(--ink-900); font-style: italic; font-size: 0.9rem; line-height: 1.2; white-space: nowrap; }
+
+/* Fil des dépêches : mouvement signature au repos. */
+.depeche { flex: none; display: flex; align-items: stretch; height: 28px; margin-top: 6px; border-bottom: 1px solid var(--ink-900); font-family: var(--font-type); font-size: 0.74rem; line-height: 28px; white-space: nowrap; }
+.depeche-titre { flex: none; padding: 0 10px; font-weight: 700; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: #fff4ee; background: var(--carmine); }
+.depeche-fil { flex: 1; min-width: 0; overflow: hidden; }
+.depeche-bande { display: inline-flex; will-change: transform; animation: defile 46s linear infinite; }
+.depeche-ligne::after { content: '◆'; margin: 0 14px; font-size: 0.5rem; vertical-align: 2px; color: var(--carmine); }
+.depeche-copie { padding-left: 14px; }
+@keyframes defile { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .depeche-bande { animation: none; } }
+.reduced-motion .depeche-bande { animation: none; }
+
+.title-content { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 0 8px; overflow-y: auto; }
+/* Photo de presse : la peinture du titre, tramée, sous la pluie. */
+.une-photo { position: relative; flex: 1 1 0; min-height: 84px; margin: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border: 1px solid var(--ink-900); background: var(--ink-900); }
+.title-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 38%; filter: grayscale(0.92) contrast(1.12) brightness(1.08); animation: kenburns 40s ease-in-out infinite alternate; }
+.une-photo::after { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--trame); pointer-events: none; }
+.une-photo figcaption { position: relative; z-index: 3; align-self: flex-start; max-width: 100%; padding: 3px 10px 2px; font-style: italic; font-size: 0.86rem; line-height: 1.25; color: var(--paper-ink); background: var(--paper); border-top: 1px solid var(--ink-900); border-right: 1px solid var(--ink-900); }
+.une-titre { flex: none; display: flex; flex-direction: column; gap: 3px; animation: riseIn 0.6s var(--ease-out) both; }
+.une-surtitre { align-self: flex-start; padding: 2px 8px 0; font-family: var(--font-type); font-weight: 700; font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-ink); background: var(--amber-400); }
+.une-manchette { font-size: clamp(1.7rem, min(8.2vw, 5.4vh), 3.4rem); line-height: 0.98; letter-spacing: 0; color: var(--ink-900); text-wrap: balance; }
+.logo-tag { font-style: italic; font-size: 1.05rem; line-height: 1.2; color: var(--paper-muted); }
+
+.title-menu { flex: none; display: flex; flex-direction: column; gap: 12px; animation: riseIn 0.6s 0.15s var(--ease-out) both; }
+/* Accueil à un seul gros bandeau : il se pose à 75 % de la hauteur, le sommaire se range dessous. */
+.deco-btn.is-hero { min-height: 66px; font-size: 1.6rem; rotate: -0.7deg; filter: drop-shadow(3px 4px 0 rgba(17, 17, 17, 0.9)); }
+.deco-btn.is-hero small { font-size: 0.72rem; }
+.deco-btn.is-hero:hover:not(:disabled) { filter: drop-shadow(5px 6px 0 rgba(17, 17, 17, 0.9)); }
+.title-rest { display: flex; flex-direction: column; gap: 2px; }
+/* Sommaire : trois rubriques séparées par des filets. */
+.title-more { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 2px solid var(--ink-900); border-bottom: 1px solid var(--ink-900); }
+.rubrique { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 5px 8px 4px; text-align: left; color: var(--paper-ink); transition: background 0.2s; }
+.rubrique + .rubrique { border-left: 1px solid var(--rule); }
+.rubrique small { font-family: var(--font-type); font-size: 0.56rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--carmine-deep); white-space: nowrap; }
+.rubrique span { font-family: var(--font-display); font-size: 0.95rem; line-height: 1.05; }
+.rubrique:hover:not(:disabled) { background: var(--amber-400); }
+.title-row { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--paper-muted); }
+.title-screen .link-btn { color: var(--paper-muted); }
+.title-screen .link-btn:hover { color: var(--carmine-deep); }
+.title-screen .deco-btn { filter: drop-shadow(2px 3px 0 rgba(17, 17, 17, 0.85)); }
+.panel-title { padding-bottom: 4px; border-bottom: 2px solid var(--ink-900); font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: var(--ink-900); }
+.code-input { font-family: var(--font-type); font-size: 1.8rem; letter-spacing: 0.3em; text-align: center; padding: 12px; min-width: 0; background: #f4efe2; color: var(--paper-ink); border: 0; border-bottom: 3px solid var(--ink-900); border-radius: 0; }
+.form-error { color: var(--carmine-deep); font-family: var(--font-type); font-size: 0.86rem; }
+.panel-warn { color: var(--carmine-deep); font-family: var(--font-type); font-size: 0.84rem; line-height: 1.35; }
+.title-foot { flex: none; display: flex; gap: 14px; padding: 5px 0 calc(7px + var(--safe-b)); border-top: 1px solid var(--ink-900); font-family: var(--font-type); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-muted); }
+.title-foot span:last-child { margin-left: auto; }
+
+@media (max-width: 760px) {
+  /* 25 % de la hauteur sous le milieu du bandeau : demi-bandeau, espace, sommaire, pied de page. */
+  .title-rest { box-sizing: border-box; height: calc(25dvh - 86px - var(--safe-b)); min-height: 102px; }
+  .is-panel .logo-tag, .is-panel .une-surtitre { display: none; }
+}
+/* Écran large ou téléphone couché : la une se plie en deux colonnes, photo à gauche, sommaire à droite. */
+@media (min-width: 761px) {
+  .title-content { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr); grid-template-rows: auto 1fr; column-gap: clamp(16px, 2.6vw, 36px); row-gap: 14px; padding-top: 14px; }
+  .une-photo { grid-row: 1 / 3; grid-column: 1; min-height: 0; }
+  .une-titre { grid-column: 2; }
+  .title-menu { grid-column: 2; align-self: end; padding-bottom: 6px; }
+  .title-more { grid-auto-flow: row; }
+  .rubrique { min-height: 48px; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 6px 8px; }
+  .rubrique span { order: -1; font-size: 1.1rem; }
+  .rubrique small { font-size: 0.64rem; }
+  .rubrique + .rubrique { border-left: 0; border-top: 1px solid var(--rule); }
+  .title-row { justify-content: flex-start; }
+}
+@media (min-width: 761px) and (max-height: 520px) {
+  .logo-kicker, .logo-tag, .une-surtitre, .une-photo figcaption { display: none; }
+  .manchette { border-bottom: 4px double var(--ink-900); }
+  .depeche { margin-top: 0; height: 24px; line-height: 24px; }
+  .title-content { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 6px; padding: 8px 0 4px; }
+  .une-manchette { font-size: 1.35rem; }
+  .title-menu { gap: 8px; padding-bottom: 2px; }
+  .deco-btn.is-hero { min-height: 52px; font-size: 1.25rem; }
+  .title-more { grid-auto-flow: column; }
+  .rubrique { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 4px 6px; }
+  .rubrique span { order: 0; font-size: 0.86rem; }
+  .rubrique small { font-size: 0.52rem; }
+  .rubrique + .rubrique { border-top: 0; border-left: 1px solid var(--rule); }
+  .title-screen .link-btn { min-height: 44px; }
+  .title-foot { display: none; }
+  .title-menu .deco-btn:not(.is-hero) { min-height: 48px; }
+  .title-menu .deco-btn small { display: none; }
+  .is-panel .une-titre { display: none; }
+  .is-panel .title-menu { grid-row: 1 / 3; align-self: center; }
+}
+
+/* ---------- Bandeau de l'enquête (tête de page imprimée) ---------- */
+.hud { position: relative; display: flex; align-items: center; gap: 10px; padding: var(--safe-t) 12px 0 0; color: var(--paper-ink); background: var(--paper); border-bottom: 4px double var(--ink-900); z-index: 20; }
+/* Pavé d'encre : retour à la une. */
+.hud-menu { flex: none; align-self: stretch; width: 54px; display: grid; place-items: center; color: var(--paper); background: var(--ink-900); transition: background 0.2s, color 0.2s; }
+.hud-menu svg, .dock-btn svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hud-menu:hover { color: var(--ink-900); background: var(--amber-400); }
+.hud-menu:focus-visible { outline-offset: -5px; }
+.hud-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.1; }
+.hud-kicker { font-family: var(--font-type); font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--carmine-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-title strong { font-family: var(--font-display); font-weight: 400; font-size: 1.12rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Filet rouge du bouclage : l'encre gagne le double filet à mesure que l'aube approche. */
+.hud-filet { position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: var(--carmine); transform-origin: 0 50%; transform: scaleX(var(--t, 0)); transition: transform 0.6s var(--ease-out); pointer-events: none; }
+
+/* ---------- Onglets de la chemise cartonnée ---------- */
+.dock { display: grid; grid-template-columns: repeat(5, 1fr); align-items: start; gap: 3px; padding: 0 5px var(--safe-b); background: var(--ink-950); border-top: 3px solid var(--kraft); z-index: 20; }
+.dock-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: calc(var(--nav-h) - 14px); min-width: 0; color: var(--kraft-ink); background: var(--kraft-2); border-radius: 0 0 9px 9px; font-family: var(--font-type); font-weight: 700; font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: inset 0 6px 6px -4px rgba(0, 0, 0, 0.45); transition: height 0.25s var(--ease-out), background 0.2s; }
+.dock-btn.is-active { height: calc(var(--nav-h) - 5px); color: var(--paper-ink); background: var(--kraft); box-shadow: inset 0 4px 0 var(--amber-400); }
+.dock-btn.is-accuse { color: #fff4ee; background: var(--carmine-deep); }
+.dock-btn.is-accuse.is-active { background: var(--carmine); box-shadow: inset 0 4px 0 #fff4ee; }
+.dock-btn:focus-visible { outline-offset: -4px; outline-color: var(--paper-ink); }
+.dock-btn.is-accuse:focus-visible { outline-color: #fff4ee; }
+/* Très petits téléphones (320 px) : les libellés des onglets ne se touchent plus. */
+@media (max-width: 359px) { .dock-btn { font-size: 0.58rem; letter-spacing: 0; } }
+@media (pointer: coarse) { .hud-menu { min-width: 54px; } }
+
+/* Grand écran : les onglets dépassent sur la tranche gauche du dossier. */
+@media (min-width: 1000px) {
+  .dock { grid-template-columns: 1fr; grid-auto-rows: 84px; align-content: center; justify-items: end; gap: 6px; padding: 0; border-top: 0; border-right: 3px solid var(--kraft); }
+  .dock-btn { width: calc(100% - 14px); height: 100%; border-radius: 9px 0 0 9px; box-shadow: inset -6px 0 6px -4px rgba(0, 0, 0, 0.45); font-size: 0.7rem; transition: width 0.25s var(--ease-out), background 0.2s; }
+  .dock-btn.is-active { width: calc(100% - 4px); height: 100%; box-shadow: inset 4px 0 0 var(--amber-400); }
+  .dock-btn.is-accuse.is-active { box-shadow: inset 4px 0 0 #fff4ee; }
+}
