@@ -1,6 +1,6 @@
 {
-  "name": "Kevnoir — Les nuits de Vellune",
-  "short_name": "Kevnoir",
+  "name": "Gazette Noire — Enquête policière quotidienne",
+  "short_name": "Gazette Noire",
   "description": "Jeu d'enquête procédural : chaque nuit, un nouveau crime.",
   "lang": "fr",
   "start_url": "./",
@@ -10,7 +10,16 @@
   "background_color": "#070b14",
   "theme_color": "#070b14",
   "icons": [
-    { "src": "assets/ui/icone-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/ui/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "assets/ui/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
