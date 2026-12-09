@@ -22,7 +22,7 @@ export function VerdictScreen() {
     : `ERREUR JUDICIAIRE : ${CAST[accusation.culprit].short.toUpperCase()} ÉTAIT ${g(accusation.culprit, 'INNOCENT', 'INNOCENTE')}`;
   const share = async () => {
     try {
-      await navigator.clipboard.writeText(`Kevnoir — affaire ${cf.code} (${DIFFICULTY[cf.difficulty].label}) : ${score.total} pts, rang ${score.rank}. Saurez-vous faire mieux ?`);
+      await navigator.clipboard.writeText(`Gazette Noire — affaire ${cf.code} (${DIFFICULTY[cf.difficulty].label}) : ${score.total} pts, rang ${score.rank}. Saurez-vous faire mieux ?`);
       setCopied(true);
     } catch { setCopied(false); }
   };

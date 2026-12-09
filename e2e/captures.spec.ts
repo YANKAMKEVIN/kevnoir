@@ -57,7 +57,7 @@ test.beforeEach(async ({ page, isMobile }) => {
     k.store.updateSave(((s: { settings: object }) => ({ ...s, settings: { ...s.settings, motion: 'reduites' } })) as never);
   });
   await page.addStyleTag({ content: '.toasts { visibility: hidden !important; }' });
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
 });
 
 test('captures de référence des écrans', async ({ page }) => {

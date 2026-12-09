@@ -9,7 +9,7 @@
 .manchette { flex: none; display: flex; flex-direction: column; animation: fadeIn 0.6s both; }
 .folio { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0 3px; border-top: 1px solid var(--ink-900); border-bottom: 1px solid var(--ink-900); font-family: var(--font-type); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .folio-date { overflow: hidden; text-overflow: ellipsis; }
-.logo-word { margin: 2px 0 -2px; font-size: clamp(2.6rem, min(20.4vw, 15vh), 9rem); line-height: 1; letter-spacing: 0; white-space: nowrap; text-transform: uppercase; text-align: center; color: var(--ink-900); }
+.logo-word { margin: 2px 0 -2px; font-size: clamp(1.7rem, min(11vw, 8.4vh), 5rem); line-height: 1; letter-spacing: 0; white-space: nowrap; text-transform: uppercase; text-align: center; color: var(--ink-900); }
 .logo-kicker { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-top: 1px solid var(--ink-900); border-bottom: 4px double var(--ink-900); font-style: italic; font-size: 0.9rem; line-height: 1.2; white-space: nowrap; }
 
 /* Fil des dépêches : mouvement signature au repos. */

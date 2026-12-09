@@ -15,7 +15,7 @@ test('les animations suivent la préférence du système, sauf choix explicite',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
 
   // Partie neuve, appareil en « réduire les animations » : pas de pluie animée, dossier affiché d'un coup.
   await expect.poll(() => reducedClass(page)).toBe(true);
@@ -78,7 +78,7 @@ test('une sauvegarde d’une version plus récente du jeu n’est jamais écras�
     }
   }, future);
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
   await expect(page.getByText('Version plus récente', { exact: true })).toBeVisible();
 
   // On peut quand même jouer : une affaire commence, mais rien n'est écrit par-dessus.
