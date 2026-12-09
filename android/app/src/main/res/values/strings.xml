@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kevnoir</string>
-    <string name="title_activity_main">Kevnoir</string>
+    <string name="app_name">Gazette Noire</string>
+    <string name="title_activity_main">Gazette Noire</string>
     <string name="package_name">dev.kevin.kevnoir</string>
     <string name="custom_url_scheme">dev.kevin.kevnoir</string>
 </resources>
