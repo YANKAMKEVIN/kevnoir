@@ -73,7 +73,7 @@ test('enquête complète de bout en bout, jusqu’au verdict', async ({ page }) 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
   await shot(page, '01_titre');
 
   // Ouvrir un dossier précis par son code (partie reproductible).

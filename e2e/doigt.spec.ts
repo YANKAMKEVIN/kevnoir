@@ -39,7 +39,7 @@ async function expectTargets(page: Page, where: string) {
 test('au doigt, toutes les commandes font au moins 44 px', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
   await expectTargets(page, 'titre');
   await page.getByRole('button', { name: 'Réglages' }).click();
   await expectTargets(page, 'réglages');

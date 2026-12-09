@@ -11,7 +11,7 @@ export function Manchette({ date, played }: Props) {
         <span class="folio-date">Vellune, {editionDate(date)}</span>
         <span>Édition de nuit</span>
       </p>
-      <h1 class="logo-word">Kevnoir</h1>
+      <h1 class="logo-word">Gazette Noire</h1>
       <p class="logo-kicker"><span>Les nuits de Vellune</span><span aria-hidden="true">Le crime ne dort jamais</span></p>
     </header>
   );

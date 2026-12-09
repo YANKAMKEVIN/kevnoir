@@ -45,7 +45,7 @@ test('tous les écrans s’affichent sans erreur ni débordement', async ({ page
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
   await noHorizontalOverflow(page, 'titre');
 
   // Réglages : un réglage modifié survit au rechargement.
@@ -231,7 +231,7 @@ test('une sauvegarde corrompue ne casse pas le jeu', async ({ page }) => {
     }
   });
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
   await expect(page.getByText('Sauvegarde illisible')).toBeVisible();
   await page.getByRole('button', { name: /Nouvelle affaire/ }).click();
   await page.locator('[data-difficulty="inspecteur"]').click();

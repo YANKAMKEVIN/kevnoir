@@ -40,7 +40,7 @@ test('enquête au clavier : menus, fouille, confrontation, tableau et accusation
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
 
   // Rouvrir un dossier par son code, puis choisir le grade : le focus suit chaque panneau.
   await tabTo(page, '.rubrique', 'Rouvrir un dossier');
@@ -169,7 +169,7 @@ test('dossier partagé : le code se rouvre au grade choisi ; une affaire en cour
 
 test('Échap revient en arrière : sous-menus du titre, réglages, archives', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.logo-word')).toHaveText('Kevnoir');
+  await expect(page.locator('.logo-word')).toHaveText('Gazette Noire');
   const menu = page.getByRole('navigation', { name: 'Menu principal' });
 
   await page.getByRole('button', { name: /Nouvelle affaire/ }).click();
